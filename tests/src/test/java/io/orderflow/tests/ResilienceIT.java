@@ -14,7 +14,13 @@ public class ResilienceIT extends LabTest {
         scenario.waitFor(ref.get(),"FULFILLING");
     }
     @Test(groups="resilience") public void R02_redisUnavailableAuthoritativeFallback(){
-        faults().withStopped("redis",()->{alice.get("/api/inventory/catalog/SKU-1").then().statusCode(200).body("name",org.hamcrest.Matchers.equalTo("Standard item"));});
+        faults().withStopped("redis",()->{
+            long started = System.nanoTime();
+            alice.get("/api/inventory/catalog/SKU-1").then().statusCode(200)
+                    .body("name",org.hamcrest.Matchers.equalTo("Standard item"));
+            org.testng.Assert.assertTrue(java.time.Duration.ofNanos(System.nanoTime()-started).toMillis()<5000,
+                    "Authoritative SQL fallback must respond within five seconds");
+        });
     }
     @Test(groups="resilience") public void R03_kafkaUnavailableOutboxRecovers(){
         var ref=new AtomicReference<io.orderflow.automation.ScenarioOrchestrator.OrderRef>();

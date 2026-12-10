@@ -1,5 +1,13 @@
-# CI/CD
+# CI/CD and release evidence
 
-Five workflows are present: PR validation, integration/contracts, full regression, reliability, and release gate. They use read-only repository permissions and do not publish automatically. The three-run workflow is serialized, each job starts a separate clean environment, and artifacts are retained even on failure. The runner captures real Failsafe XML, scenario category evidence and Allure input data; no report is fabricated.
+Five workflows are present: PR validation, integration/contracts, full regression, reliability, and release gate. All external Actions are pinned to full Git commit SHAs. Docker Compose external images and Dockerfile bases are pinned to registry digests; the Maven Wrapper pins its distribution and checksum. The backend image is built from the checked-out source.
 
-The release workflow downloads the full-run artifacts and fails closed if any mandatory evidence is missing. Other evidence, including service defect checks, dependency review and measured JaCoCo coverage, is not yet complete. GitHub Actions has not run because no repository has been published. Action references and container tags require digest/commit pinning review before a stable release.
+PR validation compiles and tests the project, validates contracts, runs the Python gates, Checkstyle and SpotBugs. The integration workflow exercises the real distributed lab. Before a complete suite, a separate business smoke preflight checks order progression and compensation; its evidence is never counted toward the full-suite total.
+
+The full-regression workflow uses three sequential hosted jobs, each with a fresh checkout and its own isolated Compose project. After all three runs succeed, a separate quality job generates an exact-commit CycloneDX SBOM, checks Maven advisory and license metadata, and reviews the tracked Git history and lab configuration. All actual artifacts are retained even on failure.
+
+The release workflow downloads the three full-run artifacts and the quality evidence. It derives objective reviews from the real Failsafe XML, scenario manifest, Pact provider results, resource measurements, monitoring evidence and generated Allure HTML. The release gate checks the exact revision, category minimums, coverage, unique invocation identities and SHA-256 digests of the evidence files.
+
+Full service defect verification and the final documented engineering review must be supplied separately; absence of either blocks release. A clean hosted checkout is a reproducibility check, not an independent human review. The workflows do not publish or tag a release automatically.
+
+See [release verification](release-verification.md) for actual executed results and outstanding criteria.

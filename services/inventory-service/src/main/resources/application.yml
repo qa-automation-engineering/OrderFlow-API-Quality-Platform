@@ -11,6 +11,10 @@ spring:
       maximum-pool-size: 8
   flyway:
     enabled: true
+  data:
+    redis:
+      connect-timeout: 1s
+      timeout: 1s
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP:kafka:9092}
     consumer:

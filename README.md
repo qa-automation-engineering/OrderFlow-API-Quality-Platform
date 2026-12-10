@@ -10,12 +10,12 @@ A Java 21 engineering repository for testing the correctness of a synthetic dist
 |---|---|
 | Java 21 domain suite | 129/129, three separate clean compilations and executions |
 | Reachable saga states | 30, with 44 accepted and 406 rejected transitions inspected |
-| Contract detector and release gate tests | 24/24 |
+| Contract detector and release gate tests | 39/39 |
 | Maven verification (integration tests excluded) | 11 modules, five executable JARs, BUILD SUCCESS |
 | Core line / branch coverage | 96.4% / 88.5% |
 | Framework line / branch coverage | 90.4% / 96.8%; meets target |
 | Controlled domain mutants | 8/8 detected; full service defect verification pending |
-| API/DB/broker scenario source inventory | 199 authored and compiled; not executed on the full stack |
+| API/DB/broker scenario inventory | 199; latest full CI at `947bd6c`: 195 passed, 4 failed, 0 skipped |
 | Full Docker regressions | 0/3 |
 | HTTP API operations | 32 |
 | Framework unit and transport suite | 65/65 |
@@ -67,7 +67,7 @@ python quality-gates/mutation_verification.py
 
 The Java check compiles the real shared domain sources used by the service adapters. The mutation script creates temporary local variants, never modifies the working tree, and requires the intended assertions to fail.
 
-### Distributed lab (configuration supplied, execution not yet verified)
+### Distributed lab (executed in CI, full acceptance pending)
 
 Requirements: Java 21, Maven 3.9+, Docker Engine with Compose v2, network access to Maven Central and the container registries. Target host RAM is 16 GB; measured minimum remains unknown. No cloud account or paid license is required.
 

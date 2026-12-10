@@ -1,8 +1,8 @@
-FROM maven:3.9.9-eclipse-temurin-21 AS build
+FROM maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e AS build
 WORKDIR /src
 COPY . .
-RUN mvn -B -ntp -pl services/order-service,services/inventory-service,services/payment-service,services/delivery-service,services/notification-service -am package -DskipTests
-FROM eclipse-temurin:21-jre-jammy
+RUN ./mvnw -B -ntp -pl services/order-service,services/inventory-service,services/payment-service,services/delivery-service,services/notification-service -am package -DskipTests
+FROM eclipse-temurin:21-jre-jammy@sha256:a1f290685211bdddc1bae17d9de360807e6e2c21db84111d9420416786905e9c
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* && groupadd -r orderflow && useradd --no-log-init -r -g orderflow orderflow
 WORKDIR /app
 COPY --from=build /src/services/order-service/target/order-service-0.1.0-SNAPSHOT.jar /app/order.jar

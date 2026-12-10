@@ -1,25 +1,25 @@
 requirement,description,evidence_or_source,status
-R01,Five service source implementations,services/*-service,IMPLEMENTED_SOURCE_ONLY
-R02,Saga and compensation invariants,core/; SAGA-01..39,DOMAIN_VERIFIED
-R03,REST 30–45 operations,contracts/openapi.yaml; 18 operations,PARTIAL
-R04,gRPC internal query,contracts/grpc; I01/I02,NOT_RUN
-R05,Kafka/outbox/inbox,MessageStore; K01..05; T01..03,NOT_RUN
-R06,Service-owned data,Flyway SQL; T04; D01..05,NOT_RUN
-R07,Redis and cache fallback,InventoryService; I03/R02,NOT_RUN
-R08,Synthetic payment reconciliation,SyntheticProvider; E03/E04/E08,NOT_RUN
-R09,API client and test data,automation-framework; FrameworkUnitTest,NOT_RUN
-R10,Contract comparison,quality-gates/tests; 14 checks,VERIFIED
-R11,Pact and Testcontainers,contracts/pact; TransportStoreIT,NOT_RUN
-R12,180 distinct API/DB/broker scenarios,docs/test-scenario-catalog.csv; 199 authored and compiled,NOT_RUN
+R01,Five service source implementations,services/*-service; executable JARs; CI startup,BUILD_AND_STARTUP_VERIFIED
+R02,Saga and compensation invariants,core/; domain suite and eight domain mutants,DOMAIN_VERIFIED
+R03,REST 30–45 operations,contracts/openapi.yaml; 32 HTTP operations,IMPLEMENTED_INVENTORY
+R04,gRPC internal query,contracts/grpc; real loopback Netty regression,LOCAL_TRANSPORT_VERIFIED
+R05,Kafka/outbox/inbox,MessageStore; KafkaProducerConfigurationTest five passed,CONFIGURATION_VERIFIED
+R06,Service-owned data,Flyway SQL; 25 PostgreSQL Testcontainers cases in prior CI,PARTIAL_CI_VERIFIED
+R07,Redis and cache fallback,InventoryService; I03/R02,FULL_RUN_PENDING
+R08,Synthetic payment reconciliation,SyntheticProvider; E03/E04/E08,FULL_RUN_PENDING
+R09,API client and test data,automation-framework; 65 unit/transport tests,LOCAL_VERIFIED
+R10,Contract comparison,quality-gates/tests; compatibility and evidence gates,LOCAL_VERIFIED
+R11,Pact and Testcontainers,consumer contract passed; 25 database cases passed in prior CI; provider pending,PARTIAL_CI_VERIFIED
+R12,180 distinct API/DB/broker scenarios,docs/test-scenario-catalog.csv; 199 authored and compiled,FULL_RUN_PENDING
 R13,Eight full-service control defects,domain mutation evidence only,PARTIAL
-R14,Three complete clean runs,reports/domain-runs (module scope only),BLOCKED
-R15,Measured 80/70 coverage,JaCoCo configuration,BLOCKED
-R16,Monitoring and traces,monitoring/; service config,NOT_RUN
-R17,Five workflows,github workflows source,NOT_RUN
-R18,Clean clone and full Docker startup,scripts/run-lab.sh,BLOCKED
-R19,Dependency/secret/license review,SECURITY.md; review evidence missing,BLOCKED
+R14,Three complete clean runs,full-regression workflow and exact-commit evidence,BLOCKED
+R15,Measured 80/70 coverage,core 96.4/88.5; framework 90.4/96.8,LOCAL_VERIFIED
+R16,Monitoring and traces,monitoring/; live evidence collector,FULL_RUN_PENDING
+R17,Five workflows,PR validation passed; full distributed acceptance pending,PARTIAL_CI_VERIFIED
+R18,Clean clone and full Docker startup,CI startup verified; three fresh full runs required,PARTIAL_CI_VERIFIED
+R19,Dependency/secret/license review,188 Maven coordinates no OSV matches; exact-commit source review required,PARTIAL
 R20,Release and public GitHub Pages,release gate,BLOCKED
 R21,State lifecycle including RESERVED,OrderSaga; state-machine.md,PARTIAL
-R22,Official Maven Wrapper,not generated,BLOCKED
+R22,Official Maven Wrapper,distribution and SHA-256 pinned; PR workflow passed,VERIFIED
 R23,Full DLT recovery and notification retry,configured DLT; synthetic notification projection,PARTIAL
-R24,Resource measurement and independent review,evidence absent,BLOCKED
+R24,Resource measurement and independent review,CI snapshot available; final same-commit resource and review evidence pending,PARTIAL

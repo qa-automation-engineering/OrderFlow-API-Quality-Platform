@@ -43,9 +43,27 @@ public class InventoryService {
     public java.util.List<StockView> list(){return db.query("select sku,available,reserved,sold from stock order by sku",(r,i)->new StockView(r.getString(1),r.getLong(2),r.getLong(3),r.getLong(4)));}
     public java.util.Map<String,String> catalog(String sku){
         // Cache immutable catalog names only. Stock and reservation decisions always use PostgreSQL.
-        String key="catalog:v1:"+sku;String name=null;
-        try{name=redis.opsForValue().get(key);}catch(org.springframework.dao.DataAccessException ignored){/* optional cache; authoritative SQL fallback */}
-        if(name==null){name=db.query("select name from stock where sku=?",(r,i)->r.getString(1),sku).stream().findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"SKU not found"));try{redis.opsForValue().set(key,name,Duration.ofMinutes(10));}catch(org.springframework.dao.DataAccessException ignored){/* fallback */}}
+        String key = "catalog:v1:" + sku;
+        String name = null;
+        boolean cacheAvailable = true;
+        try {
+            name = redis.opsForValue().get(key);
+        } catch (org.springframework.dao.DataAccessException ignored) {
+            // Cache is optional. Do not retry a failed cache in the same request.
+            cacheAvailable = false;
+        }
+        if (name == null) {
+            name = db.query("select name from stock where sku=?", (r,i) -> r.getString(1), sku)
+                    .stream().findFirst()
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "SKU not found"));
+            if (cacheAvailable) {
+                try {
+                    redis.opsForValue().set(key, name, Duration.ofMinutes(10));
+                } catch (org.springframework.dao.DataAccessException ignored) {
+                    // SQL result remains authoritative if cache population fails.
+                }
+            }
+        }
         return java.util.Map.of("sku",sku,"name",name);
     }
     public ReservationView reservation(UUID id){return db.query("select order_id,sku,quantity,status from reservations where order_id=?",(r,i)->new ReservationView(r.getObject(1,UUID.class),r.getString(2),r.getInt(3),r.getString(4)),id).stream().findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Reservation not found"));}

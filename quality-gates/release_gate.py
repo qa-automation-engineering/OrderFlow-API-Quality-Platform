@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail closed on stale, incomplete, duplicate, inconsistent or unverified release evidence."""
 from pathlib import Path
-import argparse, csv, json, re, collections, xml.etree.ElementTree as ET
+import argparse, csv, json, re, collections, hashlib, xml.etree.ElementTree as ET
 
 MIN_CASES={'functional':45,'integration':30,'contract':25,'e2e':20,'async':20,'data':15,'resilience':15,'auth':10}
 ROOT=Path(__file__).resolve().parents[1]
@@ -105,9 +105,12 @@ def main():
             if review.get('status')!='PASS' or review.get('commit')!=commits[0]:raise ValueError('review not approved for the exact tested commit')
             files=review.get('evidence')
             if not isinstance(files,list) or not files:raise ValueError('review has no attached evidence files')
+            hashes=review.get('sha256')
+            if not isinstance(hashes,dict) or set(hashes)!=set(files) or len(set(files))!=len(files):raise ValueError('review must include SHA-256 for each unique evidence file')
             for ref in files:
                 evidence=(root/ref).resolve()
                 if not evidence.is_relative_to(root.resolve()) or not evidence.is_file() or evidence.stat().st_size==0:raise ValueError(f'missing/invalid evidence: {ref}')
+                if hashlib.sha256(evidence.read_bytes()).hexdigest()!=hashes[ref]:raise ValueError(f'evidence digest mismatch: {ref}')
         except (ValueError,TypeError,OSError) as ex:issues.append(f'{name}: {ex}')
     for issue in issues:print('BLOCK:',issue)
     print(f'Release gate: {"BLOCKED" if issues else "PASS"} ({len(issues)} blockers)')

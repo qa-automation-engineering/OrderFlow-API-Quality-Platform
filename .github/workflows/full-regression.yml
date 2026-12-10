@@ -13,15 +13,53 @@ jobs:
       matrix:
         run: [1, 2, 3]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: scripts/run-lab.sh full reports/release/run-${{ matrix.run }}
-      - uses: actions/upload-artifact@v4
+      - name: Record clean hosted checkout
+        run: python3 quality-gates/assemble_release_evidence.py --checkout "$RUNNER_TEMP/checkout-evidence.json"
+      - name: Full distributed regression
+        run: scripts/run-lab.sh full reports/release/run-${{ matrix.run }}
+      - name: Preserve checkout evidence
+        if: always()
+        run: |
+          mkdir -p reports/release/run-${{ matrix.run }}
+          if [[ -f "$RUNNER_TEMP/checkout-evidence.json" ]]; then
+            cp "$RUNNER_TEMP/checkout-evidence.json" reports/release/run-${{ matrix.run }}/
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: full-run-${{ matrix.run }}
           path: reports/release/run-${{ matrix.run }}/
+  quality:
+    needs: full
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Record clean checkout and build exact dependency inventory
+        run: |
+          set -euo pipefail
+          mkdir -p reports/release/quality
+          python3 quality-gates/assemble_release_evidence.py --checkout reports/release/quality/checkout-evidence.json
+          ./mvnw -B -ntp -Pstatic-quality -DskipITs=true clean verify org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom 2>&1 | tee reports/release/quality/build.log
+          cp target/bom.json reports/release/quality/bom.json
+          python3 quality-gates/dependency_review.py reports/release/quality/bom.json reports/release/quality/dependency-inventory.json
+          python3 -m pip install PyYAML==6.0.2
+          python3 quality-gates/source_review.py --report reports/release/quality/source-review.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: release-quality
+          path: reports/release/quality/
