@@ -18,4 +18,5 @@
   <Match><Class name="io.orderflow.delivery.DeliveryService"/><Method name="&lt;init&gt;"/><Field name="~(db|messages)"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
   <Match><Class name="io.orderflow.notification.NotificationQueries"/><Method name="&lt;init&gt;"/><Field name="~(db)"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
   <Match><Class name="io.orderflow.notification.NotificationService"/><Method name="&lt;init&gt;"/><Field name="~(db|messages)"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+  <Match><Class name="io.orderflow.runtime.DeadLetterStore"/><Method name="&lt;init&gt;"/><Field name="db"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
 </FindBugsFilter>

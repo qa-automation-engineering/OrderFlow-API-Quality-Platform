@@ -15,13 +15,13 @@ public final class OrderSaga {
     public enum Payment { NONE, PENDING, UNCERTAIN, CAPTURED, REFUND_PENDING, REFUNDED, DECLINED }
     public enum Delivery { NONE, PENDING, READY, CANCEL_PENDING, CANCELLED, SHIPPED, DELIVERED }
     public enum Event {
-        START, RESERVED, RESERVATION_REJECTED, PAYMENT_CAPTURED, PAYMENT_DECLINED,
+        START, RESERVED, BEGIN_PAYMENT, RESERVATION_REJECTED, PAYMENT_CAPTURED, PAYMENT_DECLINED,
         PAYMENT_UNCERTAIN, DELIVERY_READY, DELIVERY_SHIPPED, DELIVERY_DELIVERED,
         DELIVERY_CANCELLED, DELIVERY_CANCEL_REJECTED, PAYMENT_REFUNDED, RESERVATION_RELEASED,
         CANCEL_REQUESTED, RESERVATION_COMMITTED
     }
     public enum Command {
-        RESERVE, CAPTURE, RECONCILE, CREATE_DELIVERY, CANCEL_DELIVERY, REFUND,
+        RESERVE, BEGIN_PAYMENT, CAPTURE, RECONCILE, CREATE_DELIVERY, CANCEL_DELIVERY, REFUND,
         RELEASE_RESERVATION, COMMIT_RESERVATION
     }
     public record State(Status status, Reservation reservation, Payment payment, Delivery delivery,
@@ -65,6 +65,11 @@ public final class OrderSaga {
             case RESERVED -> {
                 require(s.reservation == Reservation.PENDING, s, e);
                 if (s.cancellationRequested) yield compensate(state(Status.CANCELLATION_PENDING, Reservation.HELD, Payment.NONE, Delivery.NONE, s));
+                yield result(state(Status.RESERVED, Reservation.HELD, Payment.NONE, Delivery.NONE, s), Command.BEGIN_PAYMENT);
+            }
+            case BEGIN_PAYMENT -> {
+                require(s.status == Status.RESERVED && s.reservation == Reservation.HELD
+                        && s.payment == Payment.NONE, s, e);
                 yield result(state(Status.PAYMENT_PENDING, Reservation.HELD, Payment.PENDING, Delivery.NONE, s), Command.CAPTURE);
             }
             case RESERVATION_REJECTED -> {

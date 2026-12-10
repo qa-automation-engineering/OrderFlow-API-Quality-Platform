@@ -15,7 +15,7 @@ import service_defect_verification as defects
 
 BACKENDS = {"order", "inventory", "payment", "delivery", "notification"}
 LAB = BACKENDS | {"gateway", "postgres", "kafka", "redis", "payment-provider",
-                  "grafana", "prometheus", "jaeger"}
+                  "grafana", "prometheus", "jaeger", "notification-provider"}
 DERIVED = ("clean-clone-verification.json", "pact-provider-verification.json",
            "testcontainers-verification.json", "resource-measurements.json",
            "dependency-review.json", "service-defect-verification.json")
@@ -199,7 +199,12 @@ def inspect_service_defects(directory, commit):
             require(f.parent == path and f.resolve().is_relative_to(path.resolve())
                     and f.is_file() and digest(f) == sha,
                     "Defect artifact hash mismatch: " + filename)
-            evidence.append(f)
+            # A successful command may write no console output. Preserve and hash it,
+            # but an empty optional log cannot be a substantive review evidence file.
+            require(filename not in required or f.stat().st_size > 0,
+                    "Required defect evidence is empty: " + filename)
+            if f.stat().st_size > 0:
+                evidence.append(f)
         detail = defects.evaluate(case, path, report["maven_exit"])
         require(detail["test"] == report.get("test"), "Wrong detecting test")
         patch = (path / "variant.diff").read_text(encoding="utf-8")

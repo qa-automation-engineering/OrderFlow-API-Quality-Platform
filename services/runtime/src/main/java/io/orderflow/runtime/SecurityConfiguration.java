@@ -22,6 +22,7 @@ public class SecurityConfiguration {
         return http.csrf(csrf->csrf.disable()) // Local stateless API, not a browser application.
             .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a->a.dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll().requestMatchers("/actuator/health","/actuator/prometheus").permitAll()
+                .requestMatchers("/internal/recovery","/internal/recovery/**").hasRole("OPS")
                 .requestMatchers("/orders","/orders/**").hasRole("CUSTOMER")
                 .requestMatchers("/inventory","/inventory/**").hasAnyRole("CUSTOMER","OPS")
                 .anyRequest().hasRole("OPS"))

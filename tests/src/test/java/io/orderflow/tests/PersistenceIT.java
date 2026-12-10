@@ -130,4 +130,31 @@ public class PersistenceIT {
         UUID e=UUID.randomUUID(),o=UUID.randomUUID();try(var c=connection("ntf")){c.setAutoCommit(false);execute(c,"insert into inbox(event_id) values(?)",e);notification(c,e,o);c.rollback();}
         try(var c=connection("ntf")){c.setAutoCommit(false);assertEquals(execute(c,"insert into inbox(event_id) values(?) on conflict do nothing",e),1);assertEquals(notification(c,e,o),1);c.commit();}
     }
+
+    private void recovery(Connection c,long offset,UUID event,UUID order,String state,boolean recoverable,int attempts,int manual) throws SQLException {
+        execute(c,"insert into dead_letter_recovery(source_topic,source_partition,source_offset,event_id,order_id,message_type,payload,status,recoverable,attempts,manual_requeues,next_attempt_at,last_failure) values('orderflow.commands.v1',0,?,?,?,'RECONCILE','{}',?,?,?,?,now(),'fixture')",
+                offset,event,order,state,recoverable,attempts,manual);
+    }
+    @Test(groups="integration") public void I27_recoverySourceCoordinatesUnique() throws Exception {
+        try(var c=connection("pay")){
+            recovery(c,1L,UUID.randomUUID(),UUID.randomUUID(),"PENDING",true,0,0);
+            rejected("23505",()->recovery(c,1L,UUID.randomUUID(),UUID.randomUUID(),"PENDING",true,0,0));
+        }
+    }
+    @Test(groups="integration") public void I28_invalidEnvelopeCannotBecomePending() throws Exception {
+        try(var c=connection("pay")){
+            recovery(c,2L,null,null,"QUARANTINED",false,0,0);
+            rejected("23514",()->recovery(c,3L,null,null,"PENDING",false,0,0));
+        }
+    }
+    @Test(groups="integration") public void I29_recoveryAttemptLimitEnforcedByDatabase() throws Exception {
+        try(var c=connection("pay")){
+            rejected("23514",()->recovery(c,4L,UUID.randomUUID(),UUID.randomUUID(),"RUNNING",true,6,0));
+        }
+    }
+    @Test(groups="integration") public void I30_operatorRequeueLimitEnforcedByDatabase() throws Exception {
+        try(var c=connection("pay")){
+            rejected("23514",()->recovery(c,5L,UUID.randomUUID(),UUID.randomUUID(),"PENDING",true,0,4));
+        }
+    }
 }

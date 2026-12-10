@@ -21,6 +21,8 @@ public class DatabaseConsistencyUnitTest {
             s.execute("create table reservations(order_id uuid,sku varchar,quantity int,status varchar)");
             s.execute("create table deliveries(order_id uuid,status varchar)");
             s.execute("create table notifications(order_id uuid,event_id uuid)");
+            s.execute("create table inbox(event_id uuid)");
+            s.execute("create table dead_letter_recovery(order_id uuid,status varchar,attempts int)");
         }
     }
     @AfterMethod(alwaysRun=true) public void cleanup() throws Exception {try(var c=DriverManager.getConnection(url);var s=c.createStatement()){s.execute("drop all objects");}}
@@ -47,6 +49,18 @@ public class DatabaseConsistencyUnitTest {
     @Test public void notificationCountsAreMapped()throws Exception{
         UUID event=UUID.randomUUID();update("insert into notifications values(?,?)",id,event);update("insert into notifications values(?,?)",id,event);
         assertEquals(((Number)db.notifications(id).get("count")).longValue(),2L);assertEquals(((Number)db.notifications(id).get("distinct_count")).longValue(),1L);
+    }
+    @Test public void startupInboxAndRecoveryCountsAreReadOnly() throws Exception {
+        update("insert into inbox values(?)",id);
+        update("insert into dead_letter_recovery values(?,?,?)",id,"RECOVERED",2);
+        update("insert into dead_letter_recovery values(?,?,?)",id,"QUARANTINED",5);
+        assertEquals(((Number)db.orderStartInbox(id).get("count")).longValue(),1L);
+        var counts=db.recovery("payment",id);
+        assertEquals(((Number)counts.get("count")).longValue(),2L);
+        assertEquals(((Number)counts.get("recovered_count")).longValue(),1L);
+        assertEquals(((Number)counts.get("quarantined_count")).longValue(),1L);
+        assertEquals(((Number)counts.get("attempts")).longValue(),7L);
+        expectThrows(IllegalArgumentException.class,()->db.recovery("other",id));
     }
     @Test public void connectionFailureRetainsCause(){var failure=new SQLException("disposable fixture unavailable");var engine=new DatabaseConsistencyEngine(service->{throw failure;});assertSame(expectThrows(AssertionError.class,()->engine.order(id)).getCause(),failure);}
 }

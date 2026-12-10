@@ -29,7 +29,13 @@ public class OrderService {
         Order o=locked((UUID)row.get("id"));
         if(inserted==0) return new Creation(o,false);
         Message root=Message.root(o.id,o.correlationId,o.sku,o.quantity,o.total());
-        return new Creation(transition(o,root,Event.START),true);
+        // CREATED is committed and returned before the asynchronous reservation step.
+        db.update("update orders set version=1 where id=?",o.id);
+        db.update("insert into order_history(order_id,event_id,event_type,status,version) values(?,?,?,?,?)",
+                o.id,root.next("ORDER_CREATED").id(),"ORDER_CREATED","CREATED",1L);
+        messages.event(root.next("ORDER_STATUS_CREATED"));
+        messages.lifecycle(root);
+        return new Creation(new Order(o.id,o.owner,o.sku,o.quantity,o.unitPrice,o.correlationId,o.state,1L),true);
     }
     @Transactional(readOnly=true) public Order get(UUID id,String owner){return db.query("select * from orders where id=? and owner=?",MAPPER,id,owner).stream().findFirst().orElseThrow(OrderService::missing);}
     @Transactional(readOnly=true) public List<Order> list(String owner,int limit,int offset){
@@ -46,10 +52,25 @@ public class OrderService {
     @Transactional public void handle(Message m){
         Event event;
         try{event=Event.valueOf(m.type());}catch(IllegalArgumentException ex){return;}
-        if(event==Event.START||event==Event.CANCEL_REQUESTED)return;
+        if(event==Event.CANCEL_REQUESTED)return;
         if(!messages.accept(m))return;
         Order o=locked(m.orderId());
         if(!o.correlationId.equals(m.correlationId())||!o.sku.equals(m.sku())||o.quantity!=m.quantity()||o.total()!=m.amount())throw new IllegalStateException("Event does not match order");
+        if(event==Event.START){
+            if(!m.id().equals(o.id))throw new IllegalStateException("Start identity mismatch");
+            // Cancellation may commit before the queued start arrives.
+            if(o.state.status()==Status.CANCELLED&&o.state.reservation()==Reservation.NONE)return;
+        }
+        if(event==Event.BEGIN_PAYMENT){
+            var reservationEvent=db.queryForObject(
+                    "select event_id from order_history where order_id=? and event_type='RESERVED'",
+                    UUID.class,o.id);
+            var expected=new Message(reservationEvent,o.id,o.correlationId,"RESERVED",
+                    o.sku,o.quantity,o.total(),1).next("BEGIN_PAYMENT");
+            if(!expected.id().equals(m.id()))throw new IllegalStateException("Payment trigger identity mismatch");
+            // If cancellation won before payment began, the queued trigger is obsolete.
+            if(o.state.cancellationRequested()&&o.state.payment()==Payment.NONE)return;
+        }
         transition(o,m,event);
     }
     private Order locked(UUID id){return db.query("select * from orders where id=? for update",MAPPER,id).stream().findFirst().orElseThrow(OrderService::missing);}
@@ -57,9 +78,12 @@ public class OrderService {
         Transition t=OrderSaga.apply(o.state,event); State s=t.state(); long next=o.version+1;
         db.update("update orders set status=?,reservation=?,payment=?,delivery=?,cancellation_requested=?,business_failure=?,version=? where id=?",s.status().name(),s.reservation().name(),s.payment().name(),s.delivery().name(),s.cancellationRequested(),s.businessFailure(),next,o.id);
         db.update("insert into order_history(order_id,event_id,event_type,status,version) values(?,?,?,?,?)",o.id,m.id(),event.name(),s.status().name(),next);
-        for(Command c:t.commands())messages.command(m.next(c.name()));
-        // Order status notifications carry an independent message identity.
+        // Publish the committed lifecycle milestone before its causal next step.
         if(o.state.status()!=s.status())messages.event(m.next("ORDER_STATUS_"+s.status().name()));
+        for(Command c:t.commands()){
+            if(c==Command.BEGIN_PAYMENT)messages.lifecycle(m.next(c.name()));
+            else messages.command(m.next(c.name()));
+        }
         return new Order(o.id,o.owner,o.sku,o.quantity,o.unitPrice,o.correlationId,s,next);
     }
     private static ResponseStatusException missing(){return new ResponseStatusException(HttpStatus.NOT_FOUND,"Order not found");}

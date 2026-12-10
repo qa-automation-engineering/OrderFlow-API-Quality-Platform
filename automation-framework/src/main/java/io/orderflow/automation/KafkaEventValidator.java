@@ -35,10 +35,24 @@ public final class KafkaEventValidator {
     }
 
     public List<Observed> await(UUID orderId,UUID correlation,Set<String> expected,Duration limit){
+        return awaitTopic(TOPIC,orderId,correlation,expected,limit);
+    }
+    public enum DeadLetterSource { COMMANDS, EVENTS, LIFECYCLE }
+    /** Observe only the three fixed local dead-letter topics. */
+    public List<Observed> awaitDeadLetter(DeadLetterSource source,UUID orderId,UUID correlation,Set<String> expected,Duration limit){
+        Objects.requireNonNull(source);
+        String topic=switch(source){
+            case COMMANDS -> "orderflow.commands.v1.DLT";
+            case EVENTS -> "orderflow.events.v1.DLT";
+            case LIFECYCLE -> "orderflow.lifecycle.v1.DLT";
+        };
+        return awaitTopic(topic,orderId,correlation,expected,limit);
+    }
+    private List<Observed> awaitTopic(String topic,UUID orderId,UUID correlation,Set<String> expected,Duration limit){
         if(expected.isEmpty()||limit.isNegative()||limit.isZero())throw new IllegalArgumentException("Expected events and a positive deadline required");
         List<Observed> observed=new ArrayList<>();Set<String> found=new HashSet<>();Instant deadline=Instant.now().plus(limit);
         try(var consumer=consumerFactory.get()){
-            var partitions=consumer.partitionsFor(TOPIC,Duration.ofSeconds(8)).stream().map(p->new TopicPartition(TOPIC,p.partition())).toList();
+            var partitions=consumer.partitionsFor(topic,Duration.ofSeconds(8)).stream().map(p->new TopicPartition(topic,p.partition())).toList();
             if(partitions.isEmpty())throw new AssertionError("Event topic is absent");
             consumer.assign(partitions);consumer.seekToBeginning(partitions);
             while(Instant.now().isBefore(deadline)){

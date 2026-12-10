@@ -1,25 +1,25 @@
 requirement,description,evidence_or_source,status
-R01,Five service source implementations,services/*-service; executable JARs; CI startup,BUILD_AND_STARTUP_VERIFIED
-R02,Saga and compensation invariants,core/; domain suite and eight domain mutants,DOMAIN_VERIFIED
-R03,REST 30–45 operations,contracts/openapi.yaml; 32 HTTP operations,IMPLEMENTED_INVENTORY
-R04,gRPC internal query,contracts/grpc; real loopback Netty regression,LOCAL_TRANSPORT_VERIFIED
-R05,Kafka/outbox/inbox,MessageStore; KafkaProducerConfigurationTest five passed,CONFIGURATION_VERIFIED
-R06,Service-owned data,Flyway SQL; 25 PostgreSQL Testcontainers cases in prior CI,PARTIAL_CI_VERIFIED
-R07,Redis and cache fallback,InventoryService; I03/R02,FULL_RUN_PENDING
-R08,Synthetic payment reconciliation,SyntheticProvider; E03/E04/E08,FULL_RUN_PENDING
-R09,API client and test data,automation-framework; 65 unit/transport tests,LOCAL_VERIFIED
-R10,Contract comparison,quality-gates/tests; compatibility and evidence gates,LOCAL_VERIFIED
-R11,Pact and Testcontainers,consumer contract passed; 25 database cases passed in prior CI; provider pending,PARTIAL_CI_VERIFIED
-R12,180 distinct API/DB/broker scenarios,docs/test-scenario-catalog.csv; 199 authored and compiled,FULL_RUN_PENDING
-R13,Eight full-service control defects,domain mutation evidence only,PARTIAL
-R14,Three complete clean runs,full-regression workflow and exact-commit evidence,BLOCKED
-R15,Measured 80/70 coverage,core 96.4/88.5; framework 90.4/96.8,LOCAL_VERIFIED
-R16,Monitoring and traces,monitoring/; live evidence collector,FULL_RUN_PENDING
-R17,Five workflows,PR validation passed; full distributed acceptance pending,PARTIAL_CI_VERIFIED
-R18,Clean clone and full Docker startup,CI startup verified; three fresh full runs required,PARTIAL_CI_VERIFIED
-R19,Dependency/secret/license review,188 Maven coordinates no OSV matches; exact-commit source review required,PARTIAL
-R20,Release and public GitHub Pages,release gate,BLOCKED
-R21,State lifecycle including RESERVED,OrderSaga; state-machine.md,PARTIAL
-R22,Official Maven Wrapper,distribution and SHA-256 pinned; PR workflow passed,VERIFIED
-R23,Full DLT recovery and notification retry,configured DLT; synthetic notification projection,PARTIAL
-R24,Resource measurement and independent review,CI snapshot available; final same-commit resource and review evidence pending,PARTIAL
+R01,Five service source implementations,five executable services; verified e5a333c; candidate build/run pending,BASELINE_VERIFIED
+R02,Saga and compensation invariants,133 domain checks; baseline domain and service verification,CANDIDATE_DOMAIN_VERIFIED
+R03,REST 30–45 operations,contracts/openapi.yaml; 34 HTTP operations,IMPLEMENTED_INVENTORY
+R04,gRPC internal query,baseline three full profiles; Netty and gRPC verification,BASELINE_VERIFIED
+R05,Kafka/outbox/inbox,baseline real Kafka; candidate internal topic and recovery ledger,CANDIDATE_PENDING
+R06,Service-owned data,baseline 25 PostgreSQL scenarios per run; candidate recovery migrations,CANDIDATE_PENDING
+R07,Redis and cache fallback,I03/R02; three baseline runs,BASELINE_VERIFIED
+R08,Synthetic payment reconciliation,baseline reconciliation; candidate R16/R18,CANDIDATE_PENDING
+R09,API client and test data,baseline 65 framework tests; candidate additions,BASELINE_VERIFIED
+R10,Contract comparison,public contract comparison zero issues; candidate gate tests,LOCAL_VERIFIED
+R11,Pact and Testcontainers,Pact provider 3/3; baseline Testcontainers 25 per run,BASELINE_VERIFIED
+R12,180 distinct API/DB/broker scenarios,baseline 199 x 3 passed; candidate 210 authored,CANDIDATE_PENDING
+R13,Eight full-service control defects,baseline eight service defects detected; rerun candidate,BASELINE_VERIFIED
+R14,Three complete clean runs,baseline three clean full runs; new revision pending,BASELINE_VERIFIED
+R15,Measured 80/70 coverage,baseline core 96.4/88.5; framework 90.4/96.8; candidate measurement required,BASELINE_VERIFIED
+R16,Monitoring and traces,baseline three live monitoring and Allure artifacts,BASELINE_VERIFIED
+R17,Five workflows,five workflows; baseline CI succeeded; candidate acceptance pending,BASELINE_VERIFIED
+R18,Clean clone and full Docker startup,baseline three clean hosted checkouts and Docker startups,BASELINE_VERIFIED
+R19,Dependency/secret/license review,baseline 188 Maven coordinates; source review passed,BASELINE_VERIFIED
+R20,Release and public GitHub Pages,public publication blocked until current candidate accepted,BLOCKED
+R21,State lifecycle including RESERVED,CREATED and RESERVED committed separately; D21/K21/R19,CANDIDATE_PENDING
+R22,Official Maven Wrapper,official Maven Wrapper and pinned checksum; verified baseline CI,VERIFIED
+R23,Full DLT recovery and notification retry,"durable DLT, quarantine, OPS retry and synthetic notification sink; R16-R18/A12/I27-I30",CANDIDATE_PENDING
+R24,Resource measurement and independent review,baseline resource snapshots; independent review still required,PARTIAL

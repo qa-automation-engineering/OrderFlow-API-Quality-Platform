@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrderFlow | Backend API Quality Platform</title>
+<meta name="description" content="A Java 21 engineering laboratory for distributed order workflows, contracts, reliability and release evidence.">
+<style>
+:root{color-scheme:light;--ink:#172b32;--muted:#51656b;--green:#00694f;--line:#dce7e5;--surface:#fff;--tint:#edf7f3}
+*{box-sizing:border-box}body{margin:0;background:#f6faf8;color:var(--ink);font:16px/1.6 system-ui,Segoe UI,sans-serif}
+main{max-width:1120px;padding:48px 28px 36px;margin:auto}header{border-bottom:1px solid var(--line);padding-bottom:30px}
+.eyebrow{letter-spacing:.13em;text-transform:uppercase;font-weight:650;font-size:12px;color:var(--green)}
+h1{font-size:clamp(35px,5vw,62px);letter-spacing:-.055em;line-height:1.04;margin:12px 0 18px}
+h2{font-size:24px;letter-spacing:-.025em;margin:32px 0 12px}p{margin:0 0 12px;max-width:850px}
+.lead{font-size:19px;color:var(--muted)}a{color:var(--green);text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:18px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.metric{background:var(--surface);border:1px solid var(--line);padding:19px;border-radius:12px}
+.metric strong{display:block;color:var(--green);font-size:32px;line-height:1.15;font-variant-numeric:tabular-nums}
+.metric span{font-size:13px;color:var(--muted)}.scope{font-size:13px;color:var(--muted)}
+.arch{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.node{border:1px solid #d6d3e6;background:#f3f0fa;padding:14px 8px;text-align:center;border-radius:9px;font-weight:600;font-size:14px}
+.bus{border:1px solid #a8cdbf;background:var(--tint);padding:13px;border-radius:9px;text-align:center;font-weight:600}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.details article{padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.details h3{margin:0 0 7px;font-size:17px}
+pre{white-space:pre-wrap;background:#192f34;color:#e4f7ed;padding:17px;border-radius:9px;overflow:auto}
+footer{border-top:1px solid var(--line);margin-top:32px;padding-top:16px;font-size:13px;color:var(--muted)}
+@media(max-width:720px){main{padding:26px 18px}.metrics{grid-template-columns:1fr 1fr}.arch{grid-template-columns:1fr 1fr}.details{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header><div class="eyebrow">Java 21 · Distributed quality engineering</div>
+<h1>OrderFlow</h1><p class="lead">Backend API automation for the complete lifecycle of a synthetic marketplace order: reservation, payment, delivery, compensation and recovery.</p>
+<p>Release candidate source. The verified baseline and current candidate are deliberately distinguished; publication is gated by exact-revision acceptance.</p>
+<nav><a href="https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform">Repository</a><a href="https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform/actions/runs/48572528862">Verified CI run</a><a href="release-verification.md">Verification history</a><a href="recovery-runbook.md">Recovery runbook</a></nav></header>
+<section><h2>Verified baseline · e5a333c</h2>
+<div class="metrics"><div class="metric"><strong>597/597</strong><span>Executed scenarios</span></div><div class="metric"><strong>3/3</strong><span>Clean full-stack runs</span></div><div class="metric"><strong>8/8</strong><span>Detected service defects</span></div><div class="metric"><strong>3/3</strong><span>Pact and Allure runs</span></div></div>
+<p class="scope">199 distinct scenarios per run, no failures or skips. Core coverage 96.4% lines / 88.5% branches; automation framework 90.4% / 96.8%. These results belong to the baseline commit, not the modified candidate.</p></section>
+<section><h2>Architecture</h2><div class="bus">Java automation framework · REST Assured · TestNG · Pact</div>
+<div class="arch"><div class="node">Order</div><div class="node">Inventory</div><div class="node">Payment</div><div class="node">Delivery</div><div class="node">Notification</div></div>
+<div class="bus">Kafka commands / events / lifecycle · service-owned PostgreSQL · Redis · gRPC</div>
+<p class="scope">Current source: 34 HTTP operations, 210 authored scenario invocations, 133 domain checks and six Kafka topics. Current exact-revision distributed acceptance is separate.</p>
+</section>
+<section><h2>What the project verifies</h2><div class="details">
+<article><h3>Business correctness</h3><p>Money and stock invariants, idempotency, cancellation and shipment races, durable state history.</p></article>
+<article><h3>Distributed reliability</h3><p>Inbox/outbox, explicit lifecycle steps, recovery ledgers, bounded retries, quarantine and controlled operator requeue.</p></article>
+<article><h3>Contract and data quality</h3><p>OpenAPI, JSON Schema, Pact provider/consumer checks, gRPC and isolated PostgreSQL Testcontainers.</p></article>
+<article><h3>Reproducible evidence</h3><p>Fresh hosted environments, immutable dependency references, actual Allure and monitoring, commit-bound acceptance gates.</p></article>
+</div></section>
+<section><h2>Run the isolated lab</h2><p>Requires JDK 21, Docker Compose v2 and network access to dependency registries. Maven Wrapper included.</p><pre>./scripts/run-lab.sh full</pre><p>See <a href="quick-start.md">quick start</a>, <a href="test-strategy.md">test strategy</a>, and <a href="ci-cd.md">CI/CD</a>.</p></section>
+<footer>Synthetic laboratory only. No real financial transactions or external notification delivery. Not a commercial production deployment or proof of employment.</footer>
+</main></body></html>

@@ -8,7 +8,7 @@ import java.io.IOException;
 
 /** Controlled faults within this repository's Docker Compose lab only. */
 public final class FailureSimulationEngine {
-    private static final Set<String> SERVICES=Set.of("order","inventory","payment","delivery","notification","redis","kafka","payment-provider");
+    private static final Set<String> SERVICES=Set.of("order","inventory","payment","delivery","notification","redis","kafka","payment-provider","notification-provider");
     @FunctionalInterface interface ProcessStarter {Process start(Path project,String action,String service)throws IOException;}
     private final Path project;
     private final ProcessStarter starter;

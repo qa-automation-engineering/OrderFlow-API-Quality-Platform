@@ -97,3 +97,38 @@ jobs:
         with:
           name: release-quality
           path: reports/release/quality/
+
+  acceptance:
+    needs: [full, defects, quality]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: full-run-*
+          path: reports/downloaded
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-quality
+          path: reports/release/quality
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: service-defect-*
+          path: reports/release/defects
+      - name: Validate objective acceptance evidence
+        run: |
+          set -euo pipefail
+          for i in 1 2 3; do
+            mkdir -p "reports/release/run-$i"
+            cp -a "reports/downloaded/full-run-$i/." "reports/release/run-$i/"
+          done
+          python3 quality-gates/assemble_release_evidence.py --evidence reports/release --expected-commit "$GITHUB_SHA" | tee reports/release/assembly.log
+          # Final independent review remains a separate release requirement.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: technical-acceptance
+          path: |
+            reports/release/*.json
+            reports/release/*.log

@@ -170,6 +170,8 @@ def main():
             (out / "variant.diff").write_bytes(patch)
             require(run(["bash", "scripts/init-env.sh"], work, env, out / "init.log", 60) == 0,
                     "Synthetic environment setup failed")
+            with (out / "init.log").open("a", encoding="utf-8") as log:
+                log.write("Synthetic local environment initialized successfully.\n")
             for line in (work / ".env").read_text(encoding="utf-8").splitlines():
                 key, value = line.split("=", 1)
                 require(key in credentials and re.fullmatch(r"[0-9a-f]{48}", value),

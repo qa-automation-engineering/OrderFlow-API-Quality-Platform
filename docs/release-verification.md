@@ -23,8 +23,20 @@ Date: 2026-12-10. Target release: 1.0.0. Source version: 0.1.0-SNAPSHOT. Decisio
 - The release automation now verifies evidence from three clean hosted checkouts, hashes the reviewed artifacts, and verifies declared image digests, action pins and repository-local lab configuration. 39 Python gate tests passed locally.
 - The next full distributed run must validate the current code, not reuse the previous run's partial evidence.
 
+## Verified distributed baseline
+
+GitHub Actions [48572528862](https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform/actions/runs/48572528862), exact clean commit `e5a333cdf69ea9879499b7caf34b3dcbbd92059d`: three full profiles passed, each 199/199 invocations, zero failures/skips. All three Pact provider runs, Allure reports, Prometheus targets, Grafana and five Jaeger services were observed. Eight controlled service defects were detected by their designated assertions; all mutant environments were torn down. Exact SBOM contained 188 public Maven coordinates; OSV returned no matches and all had license metadata at check time. Source configuration review passed.
+
+End-of-run Docker memory snapshots: 2227.5, 2343.2 and 2249.7 MiB; elapsed run durations: 868, 972 and 930 seconds. These are not peak-resource or load-test claims. See `reports/verified-baseline-e5a333c.json`.
+
+Reassembling the archived evidence found an empty optional successful initialization log that the outer gate rejected. The candidate now preserves and hashes such optional logs but includes only nonempty substantive evidence; required logs remain mandatory. Independent final review was absent. The baseline was not declared a stable release.
+
+## Current candidate additions
+
+Separate committed CREATED and RESERVED states, internal lifecycle contract and topic, per-service DLT recovery ledger, bounded worker attempts, quarantine, explicit OPS retry, and local notification acknowledgements. Source inventory is 210 distributed scenarios, 34 HTTP operations and 133 domain checks. The local strict Maven build passed all eleven modules; 133/133 domain checks, 20/20 runtime tests, 67/67 framework tests, 8/8 domain mutants and the 46 Python checks passed. Candidate JaCoCo: core 96.4% lines and 88.0% branches; framework 91.0% lines and 96.9% branches. The archived eight service-defect results were revalidated with the corrected optional-log handling. Current-revision distributed acceptance must still be generated.
+
 ## Open acceptance requirements
 
-Three successful full-profile runs on the same clean Git revision, full service defect verification, Pact provider verification, resource measurements, dependency and code review, clean-clone execution, observed monitoring/Allure results and release review remain mandatory. Further service lifecycle and retry/DLT diagnostic completeness must be reviewed against the original requirements. The local laptop does not have Docker enabled; distributed runs use the repository's isolated GitHub Actions environment.
+Three successful full-profile runs on the same clean Git revision, full service defect verification, Pact provider verification, resource measurements, dependency and code review, clean-clone execution, observed monitoring/Allure results and release review remain mandatory. The new lifecycle and DLT code must pass its exact-revision tests and review. A human independent review is not fabricated. The local laptop does not have Docker enabled; distributed runs use the repository's isolated GitHub Actions environment.
 
 No stable release is claimed. The repository is private during acceptance. All data and credentials used by the lab are synthetic and local. The project is not represented as a real commercial deployment or evidence of years of employment.

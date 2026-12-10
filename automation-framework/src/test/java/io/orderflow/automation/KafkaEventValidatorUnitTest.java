@@ -53,6 +53,20 @@ public class KafkaEventValidatorUnitTest {
         var events=List.of(new KafkaEventValidator.Observed(root.next("RESERVED"),0,0),new KafkaEventValidator.Observed(root.next("PAYMENT_CAPTURED"),1,1));
         expectThrows(AssertionError.class,()->new KafkaEventValidator().assertBefore(events,"RESERVED","PAYMENT_CAPTURED"));
     }
+    @Test public void fixedDeadLetterTopicsUseOriginalEnvelope() throws Exception {
+        for(var source:KafkaEventValidator.DeadLetterSource.values()){
+            String topic="orderflow."+source.name().toLowerCase(Locale.ROOT)+".v1.DLT";
+            var c=new MockConsumer<String,String>("earliest");
+            var partition=new TopicPartition(topic,0);
+            c.updatePartitions(topic,List.of(new PartitionInfo(topic,0,Node.noNode(),new Node[0],new Node[0])));
+            c.updateBeginningOffsets(Map.of(partition,0L));
+            var event=root.next("RECONCILE");
+            String payload=mapper.writeValueAsString(event);
+            c.schedulePollTask(()->c.addRecord(new ConsumerRecord<>(topic,0,0,order.toString(),payload)));
+            var result=new KafkaEventValidator(()->c).awaitDeadLetter(source,order,correlation,Set.of("RECONCILE"),Duration.ofSeconds(2));
+            assertEquals(result.getFirst().message(),event);
+        }
+    }
     @Test public void rejectsInvalidExpectation(){
         var validator=new KafkaEventValidator();expectThrows(IllegalArgumentException.class,()->validator.await(order,correlation,Set.of(),Duration.ofSeconds(1)));
         expectThrows(IllegalArgumentException.class,()->validator.await(order,correlation,Set.of("RESERVED"),Duration.ZERO));

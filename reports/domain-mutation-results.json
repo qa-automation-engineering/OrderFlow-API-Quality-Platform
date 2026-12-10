@@ -85,7 +85,8 @@
         "SAGA-21 refund before release",
         "SAGA-22 cancel completes only after release",
         "SAGA-37 payment decline after cancel",
-        "SAGA-39 exhaustive reachable-state invariants"
+        "SAGA-39 exhaustive reachable-state invariants",
+        "SAGA-41 cancellation while reserved releases"
       ],
       "compiled": true,
       "exit_code": 1

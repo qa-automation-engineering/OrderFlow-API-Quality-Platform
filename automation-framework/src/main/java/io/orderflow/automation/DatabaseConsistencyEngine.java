@@ -39,6 +39,13 @@ public final class DatabaseConsistencyEngine {
     public Map<String,Object> reservation(UUID id){return row("inventory","select sku,quantity,status from reservations where order_id=?",id);}
     public Map<String,Object> delivery(UUID id){return row("delivery","select status from deliveries where order_id=?",id);}
     public Map<String,Object> notifications(UUID id){return row("notification","select count(*) as count,count(distinct event_id) as distinct_count from notifications where order_id=?",id);}
+    public Map<String,Object> orderStartInbox(UUID id){return row("order","select count(*) as count from inbox where event_id=?",id);}
+    /** Aggregate recovery state; no raw failed payload or arbitrary SQL is exposed. */
+    public Map<String,Object> recovery(String service,UUID id){
+        if(!Set.of("order","inventory","payment","delivery","notification").contains(service))
+            throw new IllegalArgumentException("Unknown recovery service");
+        return row(service,"select count(*) as count, count(case when status='RECOVERED' then 1 end) as recovered_count, count(case when status='QUARANTINED' then 1 end) as quarantined_count, coalesce(sum(attempts),0) as attempts from dead_letter_recovery where order_id=?",id);
+    }
     public void assertCancelled(UUID id){
         var o=order(id);var p=payment(id);var r=reservation(id);var d=delivery(id);
         if(!"CANCELLED".equals(o.get("status")))throw new AssertionError("Order not cancelled");

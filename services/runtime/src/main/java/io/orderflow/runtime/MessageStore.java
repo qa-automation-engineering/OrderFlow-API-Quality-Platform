@@ -16,6 +16,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 public class MessageStore {
     public static final String COMMANDS = "orderflow.commands.v1";
     public static final String EVENTS = "orderflow.events.v1";
+    public static final String LIFECYCLE = "orderflow.lifecycle.v1";
     private final JdbcTemplate db; private final EventCodec codec; private final KafkaTemplate<String,String> kafka; private final MeterRegistry metrics;
     private static final Logger LOG=LoggerFactory.getLogger(MessageStore.class);
     public MessageStore(JdbcTemplate db, EventCodec codec, KafkaTemplate<String,String> kafka, MeterRegistry metrics) { this.db=db; this.codec=codec; this.kafka=kafka; this.metrics=metrics; }
@@ -26,6 +27,7 @@ public class MessageStore {
     }
     public void command(Message m) { enqueue(COMMANDS,m); }
     public void event(Message m) { enqueue(EVENTS,m); }
+    public void lifecycle(Message m) { enqueue(LIFECYCLE,m); }
     private void enqueue(String topic, Message m) {
         requireTransaction();
         // A collision is a defect, not silently discarded. Inbox filters transport duplicates.

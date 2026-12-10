@@ -83,6 +83,10 @@ services:
     image: wiremock/wiremock:3.13.1@sha256:d61e7720f89483fdef5366843b58d1dfd06bcce5828179c9f2f54de5c28354b0
     volumes: ['./infrastructure/wiremock/mappings:/home/wiremock/mappings:ro']
     mem_limit: 320m
+  notification-provider:
+    image: wiremock/wiremock:3.13.1@sha256:d61e7720f89483fdef5366843b58d1dfd06bcce5828179c9f2f54de5c28354b0
+    volumes: ['./infrastructure/wiremock/notification-mappings:/home/wiremock/mappings:ro']
+    mem_limit: 320m
   order:
     <<: *backend
     environment:

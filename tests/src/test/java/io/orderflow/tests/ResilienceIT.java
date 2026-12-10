@@ -24,7 +24,7 @@ public class ResilienceIT extends LabTest {
     }
     @Test(groups="resilience") public void R03_kafkaUnavailableOutboxRecovers(){
         var ref=new AtomicReference<io.orderflow.automation.ScenarioOrchestrator.OrderRef>();
-        faults().withStopped("kafka",()->{ref.set(create(data.ordinary()));assertEquals(database.order(ref.get().id()).get("status"),"RESERVATION_PENDING");});
+        faults().withStopped("kafka",()->{ref.set(create(data.ordinary()));assertEquals(database.order(ref.get().id()).get("status"),"CREATED");assertTrue(database.reservation(ref.get().id()).isEmpty());assertTrue(database.payment(ref.get().id()).isEmpty());});
         scenario.waitFor(ref.get(),"FULFILLING");
     }
     @Test(groups="resilience") public void R04_deliveryServiceRestartRetainsState(){

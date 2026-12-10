@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/notification"
+  },
+  "response": {
+    "status": 200,
+    "body": "ACKNOWLEDGED",
+    "headers": {
+      "Content-Type": "text/plain"
+    }
+  }
+}

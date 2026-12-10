@@ -2,27 +2,29 @@
 
 A Java 21 engineering repository for testing the correctness of a synthetic distributed order-processing system. The central engineering concern is not HTTP status coverage, but preservation of business invariants across asynchronous service boundaries, retries, uncertain payment outcomes and compensation.
 
-**Development status: 0.1.0-SNAPSHOT — release blocked.** The dependency-free Java domain suite has actually been compiled and executed. All eleven Maven modules and five executable Spring Boot JARs have now built successfully with Java 21; the distributed Docker environment has started successfully in CI, but full-profile acceptance is pending. Do not interpret the source inventory or workflow definitions as completed service test runs. See [verification](docs/release-verification.md) and [release gate](reports/release-gate.txt).
+**Development status: 0.1.0-SNAPSHOT — release candidate, not an accepted stable release.** The previous exact revision `e5a333c` completed three real full-stack regressions and eight service-level defect experiments. The current candidate adds explicit order lifecycle transitions, durable DLT recovery, bounded operator retry and a local notification acknowledgement sink. New source counts are not results until the new exact-revision CI completes.
 
-## Verified results
+## Verified baseline
 
-| Check | Result |
-|---|---|
-| Java 21 domain suite | 129/129, three separate clean compilations and executions |
-| Reachable saga states | 30, with 44 accepted and 406 rejected transitions inspected |
-| Contract detector and release gate tests | 39/39 |
-| Maven verification (integration tests excluded) | 11 modules, five executable JARs, BUILD SUCCESS |
+| Check | Result at `e5a333c` |
+|---|---:|
+| Full Docker regressions | 3/3 |
+| API/DB/broker scenario executions | 597/597 (199 per run) |
+| Controlled service defects | 8/8 detected |
+| Pact Provider | 3/3 |
+| Allure HTML and monitoring evidence | 3/3 |
 | Core line / branch coverage | 96.4% / 88.5% |
-| Framework line / branch coverage | 90.4% / 96.8%; meets target |
-| Controlled domain mutants | 8/8 detected; full service defect verification pending |
-| API/DB/broker scenario inventory | 199; latest full CI at `947bd6c`: 195 passed, 4 failed, 0 skipped |
-| Full Docker regressions | 0/3 |
-| HTTP API operations | 32 |
-| Framework unit and transport suite | 65/65 |
-| gRPC transport regression | Passed |
-| Release acceptance | BLOCKED |
+| Framework line / branch coverage | 90.4% / 96.8% |
+| Maven coordinates checked by OSV | 188; no matching advisories at check time |
 
-Evidence: [domain XML](reports/domain-tests.xml), [clean runs](reports/domain-runs/), [mutation results](reports/domain-mutation-results.json), [contract tests](reports/contract-unit-run.log), [static checks](reports/static-verification.txt).
+Evidence: [exact baseline data](reports/verified-baseline-e5a333c.json), [GitHub Actions run 48572528862](https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform/actions/runs/48572528862), [engineering verification](docs/release-verification.md).
+
+## Current candidate scope
+
+- Five Spring Boot services, eleven Maven modules, 34 HTTP operations, gRPC and six Kafka topics (three primary topics plus their dead-letter counterparts).
+- 210 authored API/DB/broker invocations across eight categories, including new recovery and lifecycle tests. Local domain model includes 133 checks.
+- Local candidate verification: all eleven Maven modules built with Checkstyle and SpotBugs; 133 domain checks, 20 runtime tests, 67 framework tests and eight domain defect experiments passed. JaCoCo core: 96.4% lines / 88.0% branches; framework: 91.0% / 96.9%.
+- Full distributed acceptance of the changed candidate and the final documented independent review remain mandatory.
 
 ## Architecture
 
@@ -35,11 +37,12 @@ flowchart LR
     G --> D[Delivery service]
     G --> N[Notification service]
     O -->|read-only gRPC| I
-    O <--> K[(Kafka commands and events)]
+    O <--> K[(Kafka commands, events and lifecycle)]
     I <--> K
     P <--> K
     D <--> K
     K --> N
+    N --> NW[Local notification acknowledgement]
     O --> OD[(Order DB)]
     I --> ID[(Inventory DB)]
     P --> PD[(Payment DB)]
@@ -67,9 +70,9 @@ python quality-gates/mutation_verification.py
 
 The Java check compiles the real shared domain sources used by the service adapters. The mutation script creates temporary local variants, never modifies the working tree, and requires the intended assertions to fail.
 
-### Distributed lab (executed in CI, full acceptance pending)
+### Distributed lab (verified baseline; current candidate acceptance pending)
 
-Requirements: Java 21, Maven 3.9+, Docker Engine with Compose v2, network access to Maven Central and the container registries. Target host RAM is 16 GB; measured minimum remains unknown. No cloud account or paid license is required.
+Requirements: Java 21, Docker Engine with Compose v2, network access to Maven Central and the container registries. Target host RAM is 16 GB; measured minimum remains unknown. No cloud account or paid license is required.
 
 ```bash
 ./scripts/run-lab.sh smoke

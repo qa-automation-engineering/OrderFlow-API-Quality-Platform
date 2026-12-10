@@ -1,5 +1,7 @@
 # Reliability tests
 
-The fault controller restricts operations to the repository's own known Compose services. Tests stop payment, Redis or Kafka and restore them in `finally`; delivery is restarted and its persisted state is checked. These are local synthetic failures. No third-party service or public host is targeted. The tests must run sequentially in a disposable lab, with teardown and logs captured.
+The fault controller restricts operations to the repository's own isolated Compose services. Every controlled stop is paired with restart in a finally block. The test runner tears down its own project and captures evidence.
 
-A temporary payment outage should leave the saga pending, not create a terminal failure. A Kafka outage should leave the command in the committed outbox. Redis failure should affect the catalog cache only. Delivery restart should preserve the database state. The full CI run 48565111913 passed 14 of 15 resilience invocations; the Redis outage case exceeded the HTTP deadline. The Redis connection/command timeout and fallback logic were corrected and local regression tests passed. A fresh distributed run must confirm the fix. Reconciliation exhaustion and DLT remediation require additional work before full acceptance.
+The verified baseline passed all 15 resilience invocations in each of three full runs. Temporary payment-service and Kafka outages, Redis fallback, restarts, cancellation compensation and delivery consistency were verified.
+
+The new candidate adds R16–R19: provider reconciliation after exhausted broker retries, synthetic notification retry, quarantine and explicit operator recovery, and cancellation of a committed CREATED order before its queued START. The source now contains 19 resilience invocations. See [recovery runbook](recovery-runbook.md) for precise behavior and evidence requirements. These additions require full execution on the new revision.

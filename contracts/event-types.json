@@ -35,5 +35,9 @@
     "ORDER_STATUS_CANCELLATION_PENDING",
     "ORDER_STATUS_CANCELLED",
     "ORDER_STATUS_FAILED"
+  ],
+  "orderflow.lifecycle.v1": [
+    "START",
+    "BEGIN_PAYMENT"
   ]
 }
