@@ -1,14 +1,22 @@
 package io.orderflow.automation;
+
 import io.restassured.response.Response;
 import java.time.Duration;
 import java.util.UUID;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import static org.awaitility.Awaitility.await;
+
 /** Assertion polling, not fixed sleeps; no transport errors are treated as success. */
 public final class ScenarioOrchestrator {
     private final ApiClient customer,ops;
-    public ScenarioOrchestrator(ApiClient customer,ApiClient ops){this.customer=customer;this.ops=ops;}
+    private final Duration limit,poll;
+    public ScenarioOrchestrator(ApiClient customer,ApiClient ops){
+        this(customer,ops,Duration.ofSeconds(60),Duration.ofMillis(350));
+    }
+    ScenarioOrchestrator(ApiClient customer,ApiClient ops,Duration limit,Duration poll){
+        this.customer=customer;this.ops=ops;this.limit=limit;this.poll=poll;
+    }
     public record OrderRef(UUID id,UUID correlation,TestDataFactory.OrderInput input){}
     public OrderRef create(TestDataFactory.OrderInput input){
         Response r=customer.post("/api/orders",input.body(),input.key(),input.correlation());r.then().statusCode(201);
@@ -18,7 +26,7 @@ public final class ScenarioOrchestrator {
     }
     public Response waitFor(OrderRef ref,String... statuses){
         var expected=Set.of(statuses);var response=new AtomicReference<Response>();
-        await().alias("order "+ref.id+" reaches "+expected).pollInterval(Duration.ofMillis(350)).atMost(Duration.ofSeconds(60)).until(()->{
+        await().alias("order "+ref.id+" reaches "+expected).pollInterval(poll).atMost(limit).until(()->{
             var r=customer.get("/api/orders/"+ref.id);response.set(r);
             if(r.statusCode()!=200)return false;
             return expected.contains(r.jsonPath().getString("state.status"));

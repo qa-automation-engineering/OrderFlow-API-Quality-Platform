@@ -10,7 +10,7 @@ R08,Synthetic payment reconciliation,SyntheticProvider; E03/E04/E08,NOT_RUN
 R09,API client and test data,automation-framework; FrameworkUnitTest,NOT_RUN
 R10,Contract comparison,quality-gates/tests; 14 checks,VERIFIED
 R11,Pact and Testcontainers,contracts/pact; TransportStoreIT,NOT_RUN
-R12,180 distinct API/DB/broker scenarios,docs/test-scenario-catalog.csv; 183 authored and compiled,NOT_RUN
+R12,180 distinct API/DB/broker scenarios,docs/test-scenario-catalog.csv; 199 authored and compiled,NOT_RUN
 R13,Eight full-service control defects,domain mutation evidence only,PARTIAL
 R14,Three complete clean runs,reports/domain-runs (module scope only),BLOCKED
 R15,Measured 80/70 coverage,JaCoCo configuration,BLOCKED

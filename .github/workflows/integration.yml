@@ -20,7 +20,7 @@ permissions:
 jobs:
   integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -28,7 +28,10 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: scripts/run-lab.sh standard reports/ci-integration
+      - name: Run lab tests
+        env:
+          CI_PROFILE: ${{ github.event_name == 'push' && 'full' || 'standard' }}
+        run: scripts/run-lab.sh "$CI_PROFILE" reports/ci-integration
       - uses: actions/upload-artifact@v4
         if: always()
         with:

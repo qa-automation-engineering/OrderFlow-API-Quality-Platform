@@ -10,3 +10,8 @@ __pycache__/
 *.pyc
 
 **/allure-results/
+
+/reports/lab-*/
+/reports/ci-*/
+/reports/release/
+/reports/downloaded/

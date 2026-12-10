@@ -1,15 +1,15 @@
 {
-    "scope":  "source inventory only; not an executed report",
-    "counts":  {
-                   "async":  20,
-                   "auth":  10,
-                   "contract":  25,
-                   "data":  15,
-                   "e2e":  20,
-                   "functional":  48,
-                   "integration":  30,
-                   "resilience":  15
-               },
-    "total":  183,
-    "methods":  161
+  "scope": "source inventory only; not an executed report",
+  "counts": {
+    "async": 20,
+    "auth": 11,
+    "contract": 25,
+    "data": 20,
+    "e2e": 20,
+    "functional": 58,
+    "integration": 30,
+    "resilience": 15
+  },
+  "total": 199,
+  "methods": 177
 }

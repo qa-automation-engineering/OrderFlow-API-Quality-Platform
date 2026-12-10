@@ -1,25 +1,25 @@
 # Release verification report — development checkpoint
 
-Date: 2026-12-10. Target release: 1.0.0. Source version: 0.1.0-SNAPSHOT. Decision: **BLOCKED**.
+Date: 2026-12-10. Target release: 1.0.0. Source version: 0.1.0-SNAPSHOT. Decision: **BLOCKED** pending complete distributed acceptance.
 
-## Executed on a Windows 10 laptop, JDK 21, Maven 3.9.16
+## Executed on Windows 10, JDK 21, Maven 3.9.16
 
-- Dependency resolution succeeded. Three dependency-resolved Maven verification builds succeeded, including the latest `clean verify -DskipITs=true` after adding the stricter evidence listener. All eleven child modules and the parent built; five executable Spring Boot JARs were generated.
-- Domain suite: 129 checks in each of three independent clean compilations and executions. Reachable model: 30 states, 44 accepted and 406 rejected transitions. Eight controlled domain mutants were detected by their intended assertions. These are domain experiments, not service-level defect verification.
-- Pact consumer test: passed. Provider verification against the full stack is not executed.
-- Automation framework unit suite: 9 passed. The Python contract detector and release gate suite: 24 passed (14 compatibility, 10 release evidence gate tests).
-- Bash and PowerShell lab script syntax checked.
-- Measured JaCoCo coverage from the latest Maven run: core 132/137 lines (96.4%), 208/235 branches (88.5%); automation-framework 12/100 lines (12.0%), 10/108 branches (9.3%). Framework coverage is below the acceptance thresholds.
-- Source catalog: 183 authored and compiled API/DB/broker test invocations in 161 methods. Full-stack executions: 0/3. No integration test passes are claimed.
+- The latest clean dependency-resolved `mvn clean verify -DskipITs=true` succeeded for all eleven child modules and the parent. Five executable Spring Boot applications were produced. Integration test sources compiled; this is not an integration execution.
+- Domain suite: 129 checks per clean execution; three earlier independent clean runs succeeded. Reachable model: 30 states, 44 accepted and 406 rejected transitions. Eight controlled domain mutants were detected by their intended assertions. These are domain experiments, not full service-level defect verification.
+- Pact consumer test passed. The gRPC Netty transport regression passed on a real loopback socket with the generated client and server. gRPC runtime libraries in both affected executable JARs were verified to be aligned at 1.84.1.
+- Automation framework: 65/65 tests passed, including an actual REST Assured HTTP GET/POST regression on a loopback socket, JDBC mapping on a disposable in-memory database, simulated broker observations, failure-controller lifecycle and diagnostic behavior.
+- JaCoCo: core 132/137 lines (96.4%) and 208/235 branches (88.5%); automation-framework 170/188 lines (90.4%) and 149/154 branches (96.8%). Both modules exceed the 80% line and 70% branch thresholds.
+- Python gate tests: 24/24 passed. OpenAPI compatibility detector: zero breaking changes against the existing baseline. Static configuration validation and Java syntax parsing succeeded.
+- API inventory: 32 HTTP operations, including gateway health. Scenario inventory: 199 authored and compiled invocations across eight categories. None of the latest full-profile scenarios is yet counted as a pass.
 
-See `reports/build-checkpoint/` for the build summary and actual JaCoCo XML. Prior domain reports are retained as historical evidence.
+## Actual distributed CI history
+
+- GitHub Actions run 48547924718: inventory startup failed because an older grpc-netty-shaded runtime was mixed with the Spring Boot-managed gRPC core. The dependency versions were aligned and a real socket-level regression test was added.
+- GitHub Actions run 48553003521, commit cde5985afe39db618af1f87c409d7db981ccb743: all five services, infrastructure and gateway started successfully; 25 database/transport integration cases passed, but the REST Assured client failed before sending requests because Groovy 5 was incompatible with the selected REST Assured 5.5.6. Failsafe reported five configuration failures and 88 skipped cases. The Groovy version is now aligned with REST Assured's supported major version, and the real HTTP transport regression passes.
+- The next full distributed run must validate the current code, not reuse the previous run's partial evidence.
 
 ## Open acceptance requirements
 
-Docker is absent and WSL/Virtual Machine Platform are disabled on the laptop. The connected session does not have administrator privileges. No OS security or boot settings were changed. The Docker-based service stack, provider contract verification, Testcontainers, Allure integration report, monitoring and resource measurements remain unverified.
+Three successful full-profile runs on the same clean Git revision, full service defect verification, Pact provider verification, resource measurements, dependency and code review, clean-clone execution, observed monitoring/Allure results and release review remain mandatory. Further service lifecycle and retry/DLT diagnostic completeness must be reviewed against the original requirements. The local laptop does not have Docker enabled; distributed runs use the repository's isolated GitHub Actions environment.
 
-All eight scenario category minimums are now met in authored source, but must be demonstrated by actual full-stack execution. The current REST interface has 18 operations, below the 30–45 target. The framework coverage gate is not met. Full service-level mutation tests, dependency review, clean-clone execution, diagnostic completeness, durable reconciliation/DLT remediation, retry coverage, independent review and official Maven Wrapper remain outstanding.
-
-The repository is for synthetic local testing only. A dedicated private GitHub repository was created for staging, rather than publishing an unaccepted release. No other repository was modified. Do not treat this development checkpoint as a stable release or evidence of years of employment.
-
-`reports/release-gate.txt` records the blocked release decision. A release must have complete, same-commit evidence and independent clean runs.
+No stable release is claimed. The repository is private during acceptance. All data and credentials used by the lab are synthetic and local. The project is not represented as a real commercial deployment or evidence of years of employment.

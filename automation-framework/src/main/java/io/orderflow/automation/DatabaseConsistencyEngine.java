@@ -1,21 +1,37 @@
 package io.orderflow.automation;
+
 import java.sql.*;
 import java.util.UUID;
 import java.util.Map;
 import java.util.Set;
 import java.util.LinkedHashMap;
 import io.qameta.allure.Allure;
+
 /** Read-only, service-specific credentials. No cross-service writes or arbitrary query endpoint. */
 public final class DatabaseConsistencyEngine {
-    private final Environment environment;
-    public DatabaseConsistencyEngine(Environment environment){this.environment=environment;}
+    @FunctionalInterface interface Connections {Connection open(String service) throws SQLException;}
+    private final Connections connections;
+    public DatabaseConsistencyEngine(Environment environment){
+        this(service->DriverManager.getConnection("jdbc:postgresql://127.0.0.1:15432/"+service+"_db?connectTimeout=3&socketTimeout=5",
+                service+"_reader",environment.readerPassword()));
+    }
+    DatabaseConsistencyEngine(Connections connections){this.connections=connections;}
+
     private Map<String,Object> row(String service,String sql,UUID id){
-        if(!Set.of("order","inventory","payment","delivery","notification").contains(service))throw new IllegalArgumentException("Unknown local database");
-        try(Connection c=DriverManager.getConnection("jdbc:postgresql://127.0.0.1:15432/"+service+"_db?connectTimeout=3&socketTimeout=5",service+"_reader",environment.readerPassword())){
-            c.setReadOnly(true);try(PreparedStatement p=c.prepareStatement(sql)){p.setObject(1,id);p.setQueryTimeout(5);try(ResultSet rs=p.executeQuery()){
-                if(!rs.next())return Map.of();Map<String,Object> values=new LinkedHashMap<>();var md=rs.getMetaData();for(int i=1;i<=md.getColumnCount();i++)values.put(md.getColumnLabel(i),rs.getObject(i));
-                if(rs.next())throw new AssertionError("More than one row for aggregate");Allure.addAttachment("DB "+service,"text/plain",values.toString(),".txt");return Map.copyOf(values);
-            }}
+        try(Connection c=connections.open(service)){
+            c.setReadOnly(true);
+            try(PreparedStatement p=c.prepareStatement(sql)){
+                p.setObject(1,id);p.setQueryTimeout(5);
+                try(ResultSet rs=p.executeQuery()){
+                    if(!rs.next())return Map.of();
+                    Map<String,Object> values=new LinkedHashMap<>();
+                    var md=rs.getMetaData();
+                    for(int i=1;i<=md.getColumnCount();i++)values.put(md.getColumnLabel(i),rs.getObject(i));
+                    if(rs.next())throw new AssertionError("More than one row for aggregate");
+                    Allure.addAttachment("DB "+service,"text/plain",values.toString(),".txt");
+                    return Map.copyOf(values);
+                }
+            }
         }catch(SQLException ex){throw new AssertionError("Read-only database verification failed: "+service,ex);}
     }
     public Map<String,Object> order(UUID id){return row("order","select status,reservation,payment,delivery,version from orders where id=?",id);}

@@ -1,35 +1,39 @@
 {
+    "pact_consumer_tests_passed":  1,
+    "java":  21,
+    "http_operations":  32,
+    "full_stack_runs":  0,
     "services":  [
                      {
                          "Name":  "delivery-service-0.1.0-SNAPSHOT.jar",
-                         "Length":  64633616
+                         "Length":  64636652
                      },
                      {
                          "Name":  "inventory-service-0.1.0-SNAPSHOT.jar",
-                         "Length":  95227158
+                         "Length":  95414282
                      },
                      {
                          "Name":  "notification-service-0.1.0-SNAPSHOT.jar",
-                         "Length":  64629896
+                         "Length":  64632626
                      },
                      {
                          "Name":  "order-service-0.1.0-SNAPSHOT.jar",
-                         "Length":  82787305
+                         "Length":  82975081
                      },
                      {
                          "Name":  "payment-service-0.1.0-SNAPSHOT.jar",
-                         "Length":  64636764
+                         "Length":  64641519
                      },
                      {
                          "Name":  "runtime-0.1.0-SNAPSHOT.jar",
-                         "Length":  13365
+                         "Length":  14334
                      }
                  ],
-    "result":  "BUILD SUCCESS",
+    "compiled_scenarios":  199,
     "modules":  11,
-    "full_stack_runs":  0,
-    "java":  21,
+    "python_gate_tests":  24,
+    "result":  "BUILD SUCCESS",
+    "framework_tests_passed":  65,
     "maven_command":  "mvn -B -ntp -DskipITs=true clean verify",
-    "compiled_scenarios":  183,
-    "python_gate_tests":  24
+    "grpc_transport_tests_passed":  1
 }

@@ -550,6 +550,543 @@ paths:
         '503':
           description: Not ready
       security: []
+  /api/orders/search:
+    get:
+      operationId: searchOrders
+      summary: Search own orders by lifecycle status
+      x-role: CUSTOMER
+      security:
+      - basicAuth: []
+      parameters:
+      - name: status
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - CREATED
+          - RESERVATION_PENDING
+          - RESERVED
+          - PAYMENT_PENDING
+          - PAYMENT_UNCERTAIN
+          - PAID
+          - FULFILLING
+          - SHIPPED
+          - DELIVERED
+          - CANCELLATION_PENDING
+          - CANCELLED
+          - FAILED
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+  /api/orders/summary:
+    get:
+      operationId: summarizeOrders
+      summary: Group own order counts and amounts by lifecycle state
+      x-role: CUSTOMER
+      security:
+      - basicAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderSummary'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+  /api/orders/quote:
+    post:
+      operationId: quoteOrder
+      summary: Non-reserving stock and synthetic price preview
+      x-role: CUSTOMER
+      security:
+      - basicAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderQuote'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+  /api/inventory/catalog:
+    get:
+      operationId: listCatalog
+      summary: Paginated product catalog
+      x-role: CUSTOMER or OPS
+      security:
+      - basicAuth: []
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Catalog'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+  /api/inventory/available:
+    get:
+      operationId: listAvailableStock
+      summary: Filter stock by minimum available quantity
+      x-role: CUSTOMER or OPS
+      security:
+      - basicAuth: []
+      parameters:
+      - name: minimum
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Stock'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+  /api/inventory/summary:
+    get:
+      operationId: summarizeInventory
+      summary: Aggregate available, reserved and sold stock
+      x-role: CUSTOMER or OPS
+      security:
+      - basicAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventorySummary'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+  /api/inventory/reservations:
+    get:
+      operationId: searchReservations
+      summary: Operations reservation queue filtered by SKU and state
+      x-role: OPS
+      security:
+      - basicAuth: []
+      parameters:
+      - name: sku
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - name: status
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - HELD
+          - RELEASED
+          - COMMITTED
+          - REJECTED
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reservation'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+  /api/payments:
+    get:
+      operationId: listPayments
+      summary: Payment ledger query by state
+      x-role: OPS
+      security:
+      - basicAuth: []
+      parameters:
+      - name: status
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - PENDING
+          - UNCERTAIN
+          - CAPTURED
+          - DECLINED
+          - REFUNDED
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payment'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+  /api/payments/summary:
+    get:
+      operationId: summarizePayments
+      summary: Reconcile grouped financial totals
+      x-role: OPS
+      security:
+      - basicAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentSummary'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+  /api/payments/{id}/balance:
+    get:
+      operationId: getPaymentBalance
+      summary: Net captured and refundable amount
+      x-role: OPS
+      security:
+      - basicAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentBalance'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+  /api/deliveries:
+    get:
+      operationId: listDeliveryQueue
+      summary: Paginated delivery queue by status
+      x-role: OPS
+      security:
+      - basicAuth: []
+      parameters:
+      - name: status
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - READY
+          - CANCELLED
+          - SHIPPED
+          - DELIVERED
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+  /api/deliveries/summary:
+    get:
+      operationId: summarizeDeliveries
+      summary: Group shipment workloads by state
+      x-role: OPS
+      security:
+      - basicAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeliverySummary'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+  /api/notifications:
+    get:
+      operationId: searchNotifications
+      summary: Query confirmed notification events by type
+      x-role: OPS
+      security:
+      - basicAuth: []
+      parameters:
+      - name: type
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - ORDER_STATUS_CREATED
+          - ORDER_STATUS_RESERVATION_PENDING
+          - ORDER_STATUS_RESERVED
+          - ORDER_STATUS_PAYMENT_PENDING
+          - ORDER_STATUS_PAYMENT_UNCERTAIN
+          - ORDER_STATUS_PAID
+          - ORDER_STATUS_FULFILLING
+          - ORDER_STATUS_SHIPPED
+          - ORDER_STATUS_DELIVERED
+          - ORDER_STATUS_CANCELLATION_PENDING
+          - ORDER_STATUS_CANCELLED
+          - ORDER_STATUS_FAILED
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+  /api/notifications/summary:
+    get:
+      operationId: summarizeNotifications
+      summary: Count durable notifications by event type
+      x-role: OPS
+      security:
+      - basicAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificationSummary'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
 components:
   securitySchemes:
     basicAuth:
@@ -731,3 +1268,203 @@ components:
         created_at:
           type: string
           format: date-time
+    OrderQuote:
+      type: object
+      required:
+      - sku
+      - quantity
+      - unitPrice
+      - total
+      - available
+      - sufficient
+      properties:
+        sku:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        unitPrice:
+          type: integer
+          format: int64
+          minimum: 0
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+        available:
+          type: integer
+          format: int64
+          minimum: 0
+        sufficient:
+          type: boolean
+    OrderSummary:
+      type: object
+      required:
+      - status
+      - count
+      - total
+      properties:
+        status:
+          type: string
+          enum:
+          - CREATED
+          - RESERVATION_PENDING
+          - RESERVED
+          - PAYMENT_PENDING
+          - PAYMENT_UNCERTAIN
+          - PAID
+          - FULFILLING
+          - SHIPPED
+          - DELIVERED
+          - CANCELLATION_PENDING
+          - CANCELLED
+          - FAILED
+        count:
+          type: integer
+          format: int64
+          minimum: 0
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+    InventorySummary:
+      type: object
+      required:
+      - sku_count
+      - available
+      - reserved
+      - sold
+      properties:
+        sku_count:
+          type: integer
+          minimum: 0
+        available:
+          type: integer
+          format: int64
+          minimum: 0
+        reserved:
+          type: integer
+          format: int64
+          minimum: 0
+        sold:
+          type: integer
+          format: int64
+          minimum: 0
+    PaymentSummary:
+      type: object
+      required:
+      - status
+      - count
+      - requested
+      - captured
+      - refunded
+      properties:
+        status:
+          type: string
+          enum:
+          - PENDING
+          - UNCERTAIN
+          - CAPTURED
+          - DECLINED
+          - REFUNDED
+        count:
+          type: integer
+          format: int64
+          minimum: 0
+        requested:
+          type: integer
+          format: int64
+          minimum: 0
+        captured:
+          type: integer
+          format: int64
+          minimum: 0
+        refunded:
+          type: integer
+          format: int64
+          minimum: 0
+    PaymentBalance:
+      type: object
+      required:
+      - orderId
+      - requested
+      - netCaptured
+      - refundable
+      - status
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        requested:
+          type: integer
+          format: int64
+          minimum: 0
+        netCaptured:
+          type: integer
+          format: int64
+          minimum: 0
+        refundable:
+          type: integer
+          format: int64
+          minimum: 0
+        status:
+          type: string
+          enum:
+          - PENDING
+          - UNCERTAIN
+          - CAPTURED
+          - DECLINED
+          - REFUNDED
+    DeliverySummary:
+      type: object
+      required:
+      - status
+      - count
+      - quantity
+      - amount
+      properties:
+        status:
+          type: string
+          enum:
+          - READY
+          - CANCELLED
+          - SHIPPED
+          - DELIVERED
+        count:
+          type: integer
+          format: int64
+          minimum: 0
+        quantity:
+          type: integer
+          format: int64
+          minimum: 0
+        amount:
+          type: integer
+          format: int64
+          minimum: 0
+    NotificationSummary:
+      type: object
+      required:
+      - event_type
+      - count
+      properties:
+        event_type:
+          type: string
+          enum:
+          - ORDER_STATUS_CREATED
+          - ORDER_STATUS_RESERVATION_PENDING
+          - ORDER_STATUS_RESERVED
+          - ORDER_STATUS_PAYMENT_PENDING
+          - ORDER_STATUS_PAYMENT_UNCERTAIN
+          - ORDER_STATUS_PAID
+          - ORDER_STATUS_FULFILLING
+          - ORDER_STATUS_SHIPPED
+          - ORDER_STATUS_DELIVERED
+          - ORDER_STATUS_CANCELLATION_PENDING
+          - ORDER_STATUS_CANCELLED
+          - ORDER_STATUS_FAILED
+        count:
+          type: integer
+          format: int64
+          minimum: 0

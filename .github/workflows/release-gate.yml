@@ -26,5 +26,5 @@ jobs:
           for i in 1 2 3; do
             if [[ -d "reports/downloaded/full-run-$i" ]]; then mkdir -p "reports/release/run-$i"; cp -a "reports/downloaded/full-run-$i/." "reports/release/run-$i/"; fi
           done
-          python quality-gates/release_gate.py
+          python quality-gates/release_gate.py --expected-commit "$GITHUB_SHA"
       # Publishing is deliberately not automatic. All acceptance evidence and review must exist first.
