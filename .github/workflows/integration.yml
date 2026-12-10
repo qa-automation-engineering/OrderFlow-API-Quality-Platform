@@ -1,6 +1,19 @@
 name: Integration and contracts
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'pom.xml'
+      - 'services/**'
+      - 'contracts/**'
+      - 'core/**'
+      - 'automation-framework/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'infrastructure/**'
+      - 'docker-compose.yml'
+      - '.github/workflows/integration.yml'
   pull_request:
 permissions:
   contents: read
