@@ -9,8 +9,8 @@ Date: 2026-12-10. Target release: 1.0.0. Source version: 0.1.0-SNAPSHOT. Decisio
 - Pact consumer test passed. The gRPC Netty transport regression passed on a real loopback socket with the generated client and server. gRPC runtime libraries in both affected executable JARs were verified to be aligned at 1.84.1.
 - Automation framework: 65/65 tests passed, including an actual REST Assured HTTP GET/POST regression on a loopback socket, JDBC mapping on a disposable in-memory database, simulated broker observations, failure-controller lifecycle and diagnostic behavior.
 - JaCoCo: core 132/137 lines (96.4%) and 208/235 branches (88.5%); automation-framework 170/188 lines (90.4%) and 149/154 branches (96.8%). Both modules exceed the 80% line and 70% branch thresholds.
-- Python gate tests: 24/24 passed. OpenAPI compatibility detector: zero breaking changes against the existing baseline. Static configuration validation and Java syntax parsing succeeded.
-- API inventory: 32 HTTP operations, including gateway health. Scenario inventory: 199 authored and compiled invocations across eight categories. None of the latest full-profile scenarios is yet counted as a pass.
+- Python gate tests: 46/46 passed. OpenAPI compatibility detector: zero breaking changes against the existing baseline. Static configuration validation and Java syntax parsing succeeded.
+- API inventory: 32 HTTP operations, including gateway health. Scenario inventory: 199 authored and compiled invocations across eight categories. The first complete full-profile execution recorded 195 passes and four failures; see the exact-run evidence below.
 
 ## Actual distributed CI history
 

@@ -11,13 +11,14 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 import release_gate as gate
+import service_defect_verification as defects
 
 BACKENDS = {"order", "inventory", "payment", "delivery", "notification"}
 LAB = BACKENDS | {"gateway", "postgres", "kafka", "redis", "payment-provider",
                   "grafana", "prometheus", "jaeger"}
 DERIVED = ("clean-clone-verification.json", "pact-provider-verification.json",
            "testcontainers-verification.json", "resource-measurements.json",
-           "dependency-review.json")
+           "dependency-review.json", "service-defect-verification.json")
 
 
 def load(path):
@@ -174,6 +175,42 @@ def inspect_dependencies(directory, commit):
             "checkout": checkout_data}
 
 
+def inspect_service_defects(directory, commit):
+    cases = []
+    evidence = []
+    projects = set()
+    for case in defects.CASES:
+        path = directory / ("service-defect-" + case)
+        report = load(path / "defect-result.json")
+        require(report.get("case") == case and report.get("commit") == commit
+                and report.get("status") == "DETECTED" and report.get("teardown_exit") == 0,
+                "Missing exact-revision detected defect: " + case)
+        project = report.get("compose_project")
+        require(isinstance(project, str) and re.fullmatch(r"orderflow-[0-9a-f]{12}", project)
+                and project not in projects, "Invalid or reused defect environment")
+        projects.add(project)
+        hashes = report.get("sha256", {})
+        required = {"scenario-results.json", "variant.diff", "maven.log",
+                    "compose-setup.log", "compose-teardown.log"}
+        require(required <= hashes.keys() and any(n.startswith("TEST-") and n.endswith(".xml")
+                                                for n in hashes), "Incomplete mutant artifacts")
+        for filename, sha in hashes.items():
+            f = path / filename
+            require(f.parent == path and f.resolve().is_relative_to(path.resolve())
+                    and f.is_file() and digest(f) == sha,
+                    "Defect artifact hash mismatch: " + filename)
+            evidence.append(f)
+        detail = defects.evaluate(case, path, report["maven_exit"])
+        require(detail["test"] == report.get("test"), "Wrong detecting test")
+        patch = (path / "variant.diff").read_text(encoding="utf-8")
+        _, _, old, new, *_ = defects.CASES[case]
+        require(old in patch and new in patch and defects.source_path(case).as_posix() in patch,
+                "Defect patch does not match the defined business variant")
+        cases.append({"case": case, **detail})
+        evidence.append(path / "defect-result.json")
+    return cases, evidence
+
+
 def review(root, name, commit, evidence, detail, error=None):
     files = [p for p in evidence if p.is_file()]
     dump(root / name, {"generator": "assemble_release_evidence", "commit": commit,
@@ -241,7 +278,12 @@ def assemble(root, catalog_path, commit):
                               inspect_dependencies(quality, commit)))
     except (OSError, ValueError, KeyError, TypeError) as ex:
         results.append(review(root, DERIVED[4], commit, files, {}, str(ex)))
-    print("Service-level defect verification and release review require separate actual evidence.")
+    try:
+        cases, files = inspect_service_defects(root / "defects", commit)
+        results.append(review(root, DERIVED[5], commit, files, cases))
+    except (OSError, ValueError, KeyError, TypeError, ET.ParseError) as ex:
+        results.append(review(root, DERIVED[5], commit, [], {}, str(ex)))
+    print("Final engineering review remains a separate acceptance requirement.")
     return int(any(results))
 
 

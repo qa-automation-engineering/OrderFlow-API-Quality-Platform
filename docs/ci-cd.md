@@ -8,6 +8,6 @@ The full-regression workflow uses three sequential hosted jobs, each with a fres
 
 The release workflow downloads the three full-run artifacts and the quality evidence. It derives objective reviews from the real Failsafe XML, scenario manifest, Pact provider results, resource measurements, monitoring evidence and generated Allure HTML. The release gate checks the exact revision, category minimums, coverage, unique invocation identities and SHA-256 digests of the evidence files.
 
-Full service defect verification and the final documented engineering review must be supplied separately; absence of either blocks release. A clean hosted checkout is a reproducibility check, not an independent human review. The workflows do not publish or tag a release automatically.
+After three successful full runs, the workflow executes eight fixed business-defect variants in separate disposable lab worktrees. Only a failure of the designated business assertion is accepted as detection; startup, transport, configuration and skipped-test failures are rejected. The release gate checks those actual artifacts and their hashes. The final documented engineering review remains separate; its absence blocks release. A clean hosted checkout is a reproducibility check, not an independent human review. The workflows do not publish or tag a release automatically.
 
 See [release verification](release-verification.md) for actual executed results and outstanding criteria.
