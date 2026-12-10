@@ -79,7 +79,7 @@ def main():
             if sensitive_path(path):
                 issues.append(f"{revision[:8]}: forbidden credential file {path}")
         for pattern in SECRET_PATTERNS:
-            result = subprocess.run(["git", "grep", "-I", "-l", "-E", pattern, revision, "--"],
+            result = subprocess.run(["git", "grep", "-I", "-l", "-E", "-e", pattern, revision, "--"],
                                     cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
             if result.returncode not in (0, 1):
                 issues.append(f"{revision[:8]}: history scan error")
