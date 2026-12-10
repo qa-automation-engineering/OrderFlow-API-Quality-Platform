@@ -1,0 +1,56 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: inventory-service
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 8
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:kafka:9092}
+    consumer:
+      group-id: inventory-service-v1
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        max.block.ms: 8000
+        delivery.timeout.ms: 15000
+    listener:
+      ack-mode: record
+      observation-enabled: true
+    template:
+      observation-enabled: true
+management:
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+orderflow:
+  auth:
+    alice-password: ${ALICE_PASSWORD}
+    bob-password: ${BOB_PASSWORD}
+    ops-password: ${OPS_PASSWORD}
+  payment-provider: ${PAYMENT_PROVIDER_URL:http://payment-provider:8080}
+
+logging:
+  pattern:
+    level: "%5p [corr:%X{correlationId:-}]"

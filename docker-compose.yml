@@ -1,0 +1,159 @@
+name: orderflow
+x-backend: &backend
+  image: orderflow-backend:0.1.0-dev
+  build:
+    context: .
+    dockerfile: infrastructure/Dockerfile
+  restart: 'no'
+  depends_on:
+    postgres: {condition: service_healthy}
+    kafka-init: {condition: service_completed_successfully}
+  healthcheck:
+    test: ['CMD','curl','-fsS','http://localhost:8080/actuator/health']
+    interval: 5s
+    timeout: 3s
+    retries: 36
+    start_period: 30s
+  mem_limit: 640m
+  security_opt: ['no-new-privileges:true']
+x-backend-env: &backend-env
+  ALICE_PASSWORD: ${ALICE_PASSWORD:?run scripts/init-env.sh}
+  BOB_PASSWORD: ${BOB_PASSWORD:?run scripts/init-env.sh}
+  OPS_PASSWORD: ${OPS_PASSWORD:?run scripts/init-env.sh}
+  KAFKA_BOOTSTRAP: kafka:9092
+  MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
+  MANAGEMENT_TRACING_SAMPLING_PROBABILITY: '1.0'
+services:
+  postgres:
+    image: postgres:17.5
+    environment:
+      POSTGRES_USER: orderflow_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/init-env.sh}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      DB_ORDER_PASSWORD: ${DB_ORDER_PASSWORD:?required}
+      DB_INVENTORY_PASSWORD: ${DB_INVENTORY_PASSWORD:?required}
+      DB_PAYMENT_PASSWORD: ${DB_PAYMENT_PASSWORD:?required}
+      DB_DELIVERY_PASSWORD: ${DB_DELIVERY_PASSWORD:?required}
+      DB_NOTIFICATION_PASSWORD: ${DB_NOTIFICATION_PASSWORD:?required}
+      DB_READER_PASSWORD: ${DB_READER_PASSWORD:?required}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    ports: ['127.0.0.1:15432:5432']
+    healthcheck:
+      test: ['CMD-SHELL','pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d notification_db']
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    mem_limit: 640m
+  kafka:
+    image: apache/kafka:4.1.1
+    hostname: kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,HOST://:19092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://localhost:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    ports: ['127.0.0.1:19092:19092']
+    volumes: [kafkadata:/var/lib/kafka/data]
+    mem_limit: 1100m
+  kafka-init:
+    image: apache/kafka:4.1.1
+    depends_on: [kafka]
+    volumes: ['./infrastructure/kafka/init.sh:/init.sh:ro']
+    entrypoint: ['/bin/bash','/init.sh']
+    mem_limit: 640m
+  redis:
+    image: redis:7.4.2-alpine
+    mem_limit: 128m
+    command: ['redis-server','--maxmemory','64mb','--maxmemory-policy','allkeys-lru']
+  payment-provider:
+    image: wiremock/wiremock:3.13.1
+    volumes: ['./infrastructure/wiremock/mappings:/home/wiremock/mappings:ro']
+    mem_limit: 320m
+  order:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      SERVICE: order
+      DB_URL: jdbc:postgresql://postgres:5432/order_db
+      DB_USER: order_app
+      DB_PASSWORD: ${DB_ORDER_PASSWORD:?required}
+  inventory:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      SERVICE: inventory
+      DB_URL: jdbc:postgresql://postgres:5432/inventory_db
+      DB_USER: inventory_app
+      DB_PASSWORD: ${DB_INVENTORY_PASSWORD:?required}
+      SPRING_DATA_REDIS_HOST: redis
+  payment:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      SERVICE: payment
+      DB_URL: jdbc:postgresql://postgres:5432/payment_db
+      DB_USER: payment_app
+      DB_PASSWORD: ${DB_PAYMENT_PASSWORD:?required}
+  delivery:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      SERVICE: delivery
+      DB_URL: jdbc:postgresql://postgres:5432/delivery_db
+      DB_USER: delivery_app
+      DB_PASSWORD: ${DB_DELIVERY_PASSWORD:?required}
+  notification:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      SERVICE: notification
+      DB_URL: jdbc:postgresql://postgres:5432/notification_db
+      DB_USER: notification_app
+      DB_PASSWORD: ${DB_NOTIFICATION_PASSWORD:?required}
+  gateway:
+    image: nginx:1.28.0-alpine
+    depends_on:
+      order: {condition: service_healthy}
+      inventory: {condition: service_healthy}
+      payment: {condition: service_healthy}
+      delivery: {condition: service_healthy}
+      notification: {condition: service_healthy}
+    ports: ['127.0.0.1:8080:8080']
+    volumes: ['./infrastructure/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro']
+    mem_limit: 96m
+  prometheus:
+    image: prom/prometheus:v3.3.1
+    volumes: ['./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro']
+    mem_limit: 256m
+  grafana:
+    image: grafana/grafana:12.0.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?required}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ['127.0.0.1:13000:3000']
+    mem_limit: 320m
+  jaeger:
+    image: jaegertracing/all-in-one:1.72.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: 'true'
+    ports: ['127.0.0.1:16686:16686']
+    mem_limit: 320m
+volumes:
+  pgdata:
+  kafkadata:

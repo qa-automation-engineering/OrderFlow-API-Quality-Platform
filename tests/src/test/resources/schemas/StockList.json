@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "sku",
+      "available",
+      "reserved",
+      "sold"
+    ],
+    "properties": {
+      "sku": {
+        "type": "string"
+      },
+      "available": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      },
+      "reserved": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      },
+      "sold": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": [
+    "orderId",
+    "requested",
+    "captured",
+    "refunded",
+    "status"
+  ],
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "requested": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+    },
+    "captured": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+    },
+    "refunded": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "UNCERTAIN",
+        "CAPTURED",
+        "DECLINED",
+        "REFUNDED"
+      ]
+    }
+  }
+}

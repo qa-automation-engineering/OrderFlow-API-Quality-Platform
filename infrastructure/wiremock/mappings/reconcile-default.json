@@ -1,0 +1,14 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "GET",
+    "urlPath": "/reconcile"
+  },
+  "response": {
+    "status": 200,
+    "body": "APPROVED",
+    "headers": {
+      "Content-Type": "text/plain"
+    }
+  }
+}

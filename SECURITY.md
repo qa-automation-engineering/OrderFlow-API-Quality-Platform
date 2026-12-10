@@ -1,0 +1,3 @@
+# Security scope
+
+This repository is a local synthetic test laboratory, not an Internet-facing production platform. Basic authentication is suitable only for this loopback-bound demonstration; external deployment requires a separately reviewed TLS, identity and network model. Credentials are generated locally and must never be committed. Do not expose database, Kafka, WireMock, Grafana or tracing ports publicly. Only use the provided fault controller with the repository's own isolated Compose lab. Report any suspected security defect through the repository owner's chosen private channel; no support SLA is claimed. Dependency and secret review remain release blockers until documented evidence exists.

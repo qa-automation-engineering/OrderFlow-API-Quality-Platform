@@ -1,0 +1,25 @@
+requirement,description,evidence_or_source,status
+R01,Five service source implementations,services/*-service,IMPLEMENTED_SOURCE_ONLY
+R02,Saga and compensation invariants,core/; SAGA-01..39,DOMAIN_VERIFIED
+R03,REST 30–45 operations,contracts/openapi.yaml; 18 operations,PARTIAL
+R04,gRPC internal query,contracts/grpc; I01/I02,NOT_RUN
+R05,Kafka/outbox/inbox,MessageStore; K01..05; T01..03,NOT_RUN
+R06,Service-owned data,Flyway SQL; T04; D01..05,NOT_RUN
+R07,Redis and cache fallback,InventoryService; I03/R02,NOT_RUN
+R08,Synthetic payment reconciliation,SyntheticProvider; E03/E04/E08,NOT_RUN
+R09,API client and test data,automation-framework; FrameworkUnitTest,NOT_RUN
+R10,Contract comparison,quality-gates/tests; 14 checks,VERIFIED
+R11,Pact and Testcontainers,contracts/pact; TransportStoreIT,NOT_RUN
+R12,180 distinct API/DB/broker scenarios,docs/test-scenario-catalog.csv; 102 authored,PARTIAL
+R13,Eight full-service control defects,domain mutation evidence only,PARTIAL
+R14,Three complete clean runs,reports/domain-runs (module scope only),BLOCKED
+R15,Measured 80/70 coverage,JaCoCo configuration,BLOCKED
+R16,Monitoring and traces,monitoring/; service config,NOT_RUN
+R17,Five workflows,github workflows source,NOT_RUN
+R18,Clean clone and full Docker startup,scripts/run-lab.sh,BLOCKED
+R19,Dependency/secret/license review,SECURITY.md; review evidence missing,BLOCKED
+R20,Release and public GitHub Pages,release gate,BLOCKED
+R21,State lifecycle including RESERVED,OrderSaga; state-machine.md,PARTIAL
+R22,Official Maven Wrapper,not generated,BLOCKED
+R23,Full DLT recovery and notification retry,configured DLT; synthetic notification projection,PARTIAL
+R24,Resource measurement and independent review,evidence absent,BLOCKED

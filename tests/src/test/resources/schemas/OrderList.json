@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "owner",
+      "sku",
+      "quantity",
+      "unitPrice",
+      "correlationId",
+      "state",
+      "version"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "owner": {
+        "type": "string"
+      },
+      "sku": {
+        "type": "string"
+      },
+      "quantity": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "unitPrice": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      },
+      "correlationId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "state": {
+        "type": "object",
+        "required": [
+          "status",
+          "reservation",
+          "payment",
+          "delivery",
+          "cancellationRequested",
+          "businessFailure"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "RESERVATION_PENDING",
+              "RESERVED",
+              "PAYMENT_PENDING",
+              "PAYMENT_UNCERTAIN",
+              "PAID",
+              "FULFILLING",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELLATION_PENDING",
+              "CANCELLED",
+              "FAILED"
+            ]
+          },
+          "reservation": {
+            "type": "string"
+          },
+          "payment": {
+            "type": "string"
+          },
+          "delivery": {
+            "type": "string"
+          },
+          "cancellationRequested": {
+            "type": "boolean"
+          },
+          "businessFailure": {
+            "type": "boolean"
+          }
+        }
+      },
+      "version": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      }
+    }
+  }
+}

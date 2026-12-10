@@ -1,0 +1,10 @@
+**/target/
+.build/
+.env
+*.log
+.idea/
+.vscode/
+*.iml
+
+__pycache__/
+*.pyc

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="OrderFlowDomain" tests="129" failures="0">
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-01 start reserves" time="0.003"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-02 reservation starts capture" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-03 unavailable stock" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-04 capture starts delivery" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-05 decline releases stock" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-06 failure waits for compensation" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-07 uncertain result reconciles" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-08 uncertain approved" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-09 uncertain declined" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-10 delivery ready" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-11 shipment commits stock" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-12 delivery confirmation" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-13 late commit after delivery" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-14 cancellation before start" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-15 cancellation waits for reservation" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-16 cancellation releases confirmed reservation" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-17 cancelled unavailable stock" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-18 cancellation waits for payment" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-19 cancel during uncertain capture" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-20 capture after cancellation refunds" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-21 refund before release" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-22 cancel completes only after release" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-23 waits for delivery creation" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-24 late delivery ready cancels" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-25 ready delivery cancellation" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-26 delivery cancelled refunds" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-27 shipment wins race" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-28 cancellation rejection wins ordering race" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-29 late shipment no duplicate commit" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-30 late cancellation rejection informational" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-31 cannot cancel shipped" time="0.027"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-32 cannot ship without capture" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-33 cannot confirm refund without request" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-34 cannot accept duplicate reservation transition" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-35 cannot deliver before shipping" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-36 cancelled cannot restart" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-37 payment decline after cancel" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-38 cancellation request cannot repeat" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="SAGA-39 exhaustive reachable-state invariants" time="0.019"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-reserve-1" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-release-1" time="0.002"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-commit-1" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-reserve-5" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-release-5" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-commit-5" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-reserve-9" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-release-9" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-commit-9" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-reserve-10" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-release-10" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-commit-10" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-invalid-reserve-0" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-invalid-release-0" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-invalid-commit-0" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-invalid-reserve--1" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-invalid-release--1" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-invalid-commit--1" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-invalid-reserve--9223372036854775808" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-invalid-release--9223372036854775808" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-invalid-commit--9223372036854775808" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-oversell" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-release-missing" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-commit-missing" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-negative-constructor" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-total-overflow" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="INV-random-conservation" time="0.001"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-approved-1" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-declined-1" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-uncertain-1" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-full-refund-1" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-approved-99" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-declined-99" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-uncertain-99" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-full-refund-99" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-approved-10000" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-declined-10000" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-uncertain-10000" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-full-refund-10000" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-approved-100000000000" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-declined-100000000000" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-uncertain-100000000000" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-full-refund-100000000000" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-partial-refunds" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-overrefund" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-negative-refund" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-zero-refund" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-capture-twice" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-refund-before-capture" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-refund-twice" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-uncertain-captured" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-zero-amount" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-negative-amount" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-inconsistent-ledger" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="PAY-uncertain-decline" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="DEL-ship-READY" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="DEL-cancel-READY" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="DEL-deliver-READY" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="DEL-ship-CANCELLED" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="DEL-cancel-CANCELLED" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="DEL-deliver-CANCELLED" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="DEL-ship-SHIPPED" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="DEL-cancel-SHIPPED" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="DEL-deliver-SHIPPED" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="DEL-ship-DELIVERED" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="DEL-cancel-DELIVERED" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="DEL-deliver-DELIVERED" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-total" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-max" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-quantity-0" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-quantity--1" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-quantity-1001" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-amount-0" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-amount--1" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-amount-100000001" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-owner-invalid-0-0" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-key-invalid-0-0" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-owner-invalid-9--955439035" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-key-invalid-9--955439035" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-owner-invalid-1-63" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-key-invalid-1-63" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-owner-invalid-65--395936671" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-key-invalid-65--395936671" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-fingerprint-stable" time="0.026"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-fingerprint-payload-change" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="REQ-fingerprint-owner-change" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="MSG-stable-child-id" time="0.007"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="MSG-correlation-preserved" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="MSG-distinct-command-ids" time="0.0"></testcase>
+  <testcase classname="io.orderflow.domain.DomainVerification" name="MSG-schema-rejected" time="0.0"></testcase>
+</testsuite>

@@ -1,0 +1,124 @@
+{
+  "scope": "dependency-free domain mutation verification, not full service defect verification",
+  "total": 8,
+  "detected": 8,
+  "mutants": [
+    {
+      "id": "M01-stock-conservation",
+      "status": "DETECTED",
+      "expected_test_prefix": "INV-reserve-",
+      "failing_tests": [
+        "INV-reserve-1",
+        "INV-release-1",
+        "INV-commit-1",
+        "INV-reserve-5",
+        "INV-release-5",
+        "INV-commit-5",
+        "INV-reserve-9",
+        "INV-release-9",
+        "INV-commit-9",
+        "INV-reserve-10",
+        "INV-release-10",
+        "INV-commit-10",
+        "INV-random-conservation"
+      ],
+      "compiled": true,
+      "exit_code": 1
+    },
+    {
+      "id": "M02-payment-confirmation",
+      "status": "DETECTED",
+      "expected_test_prefix": "PAY-approved-",
+      "failing_tests": [
+        "PAY-approved-1",
+        "PAY-uncertain-1",
+        "PAY-full-refund-1",
+        "PAY-approved-99",
+        "PAY-uncertain-99",
+        "PAY-full-refund-99",
+        "PAY-approved-10000",
+        "PAY-uncertain-10000",
+        "PAY-full-refund-10000",
+        "PAY-approved-100000000000",
+        "PAY-uncertain-100000000000",
+        "PAY-full-refund-100000000000",
+        "PAY-partial-refunds",
+        "PAY-capture-twice",
+        "PAY-refund-twice",
+        "PAY-uncertain-captured"
+      ],
+      "compiled": true,
+      "exit_code": 1
+    },
+    {
+      "id": "M03-cancellation-compensation",
+      "status": "DETECTED",
+      "expected_test_prefix": "SAGA-20",
+      "failing_tests": [
+        "SAGA-20 capture after cancellation refunds",
+        "SAGA-21 refund before release",
+        "SAGA-22 cancel completes only after release"
+      ],
+      "compiled": true,
+      "exit_code": 1
+    },
+    {
+      "id": "M04-invalid-shipment",
+      "status": "DETECTED",
+      "expected_test_prefix": "SAGA-32",
+      "failing_tests": [
+        "SAGA-32 cannot ship without capture",
+        "SAGA-39 exhaustive reachable-state invariants"
+      ],
+      "compiled": true,
+      "exit_code": 1
+    },
+    {
+      "id": "M05-release-missing",
+      "status": "DETECTED",
+      "expected_test_prefix": "SAGA-05",
+      "failing_tests": [
+        "SAGA-05 decline releases stock",
+        "SAGA-06 failure waits for compensation",
+        "SAGA-09 uncertain declined",
+        "SAGA-16 cancellation releases confirmed reservation",
+        "SAGA-21 refund before release",
+        "SAGA-22 cancel completes only after release",
+        "SAGA-37 payment decline after cancel",
+        "SAGA-39 exhaustive reachable-state invariants"
+      ],
+      "compiled": true,
+      "exit_code": 1
+    },
+    {
+      "id": "M06-message-idempotency",
+      "status": "DETECTED",
+      "expected_test_prefix": "MSG-stable-child-id",
+      "failing_tests": [
+        "MSG-stable-child-id"
+      ],
+      "compiled": true,
+      "exit_code": 1
+    },
+    {
+      "id": "M07-idempotency-scope",
+      "status": "DETECTED",
+      "expected_test_prefix": "REQ-fingerprint-owner-change",
+      "failing_tests": [
+        "REQ-fingerprint-owner-change"
+      ],
+      "compiled": true,
+      "exit_code": 1
+    },
+    {
+      "id": "M08-invalid-delivery-cancel",
+      "status": "DETECTED",
+      "expected_test_prefix": "DEL-cancel-SHIPPED",
+      "failing_tests": [
+        "DEL-cancel-SHIPPED"
+      ],
+      "compiled": true,
+      "exit_code": 1
+    }
+  ]
+}

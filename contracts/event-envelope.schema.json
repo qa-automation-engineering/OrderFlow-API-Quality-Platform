@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:orderflow:event-envelope:v1",
+  "type": "object",
+  "required": [
+    "id",
+    "orderId",
+    "correlationId",
+    "type",
+    "sku",
+    "quantity",
+    "amount",
+    "schemaVersion"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "orderId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "RESERVE",
+        "CAPTURE",
+        "RECONCILE",
+        "CREATE_DELIVERY",
+        "CANCEL_DELIVERY",
+        "REFUND",
+        "RELEASE_RESERVATION",
+        "COMMIT_RESERVATION",
+        "RESERVED",
+        "RESERVATION_REJECTED",
+        "PAYMENT_CAPTURED",
+        "PAYMENT_DECLINED",
+        "PAYMENT_UNCERTAIN",
+        "DELIVERY_READY",
+        "DELIVERY_SHIPPED",
+        "DELIVERY_DELIVERED",
+        "DELIVERY_CANCELLED",
+        "DELIVERY_CANCEL_REJECTED",
+        "PAYMENT_REFUNDED",
+        "RESERVATION_RELEASED",
+        "RESERVATION_COMMITTED",
+        "ORDER_STATUS_CREATED",
+        "ORDER_STATUS_RESERVATION_PENDING",
+        "ORDER_STATUS_RESERVED",
+        "ORDER_STATUS_PAYMENT_PENDING",
+        "ORDER_STATUS_PAYMENT_UNCERTAIN",
+        "ORDER_STATUS_PAID",
+        "ORDER_STATUS_FULFILLING",
+        "ORDER_STATUS_SHIPPED",
+        "ORDER_STATUS_DELIVERED",
+        "ORDER_STATUS_CANCELLATION_PENDING",
+        "ORDER_STATUS_CANCELLED",
+        "ORDER_STATUS_FAILED"
+      ]
+    },
+    "sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "amount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000000000
+    },
+    "schemaVersion": {
+      "const": 1
+    }
+  }
+}

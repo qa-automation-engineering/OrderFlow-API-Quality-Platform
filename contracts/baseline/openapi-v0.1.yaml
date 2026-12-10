@@ -1,0 +1,733 @@
+openapi: 3.0.3
+info:
+  title: OrderFlow local synthetic API
+  version: 0.1.0
+servers:
+- url: http://localhost:8080
+paths:
+  /api/orders:
+    post:
+      operationId: createOrder
+      summary: createOrder
+      x-role: CUSTOMER
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+        '200':
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+      security:
+      - basicAuth: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+    get:
+      operationId: listOrders
+      summary: listOrders
+      x-role: CUSTOMER
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+  /api/orders/{id}:
+    get:
+      operationId: getOrder
+      summary: getOrder
+      x-role: CUSTOMER
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: &id001
+          type: string
+          format: uuid
+  /api/orders/{id}/history:
+    get:
+      operationId: getOrderHistory
+      summary: getOrderHistory
+      x-role: CUSTOMER
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+  /api/orders/{id}/cancel:
+    post:
+      operationId: cancelOrder
+      summary: cancelOrder
+      x-role: CUSTOMER
+      responses:
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+  /api/orders/availability/{sku}:
+    get:
+      operationId: getAvailabilityViaGrpc
+      summary: getAvailabilityViaGrpc
+      x-role: CUSTOMER
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stock'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+        '503':
+          description: Inventory query unavailable
+      security:
+      - basicAuth: []
+      parameters:
+      - name: sku
+        in: path
+        required: true
+        schema: &id002
+          type: string
+  /api/inventory:
+    get:
+      operationId: listStock
+      summary: listStock
+      x-role: CUSTOMER or OPS
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Stock'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+  /api/inventory/stock/{sku}:
+    get:
+      operationId: getStock
+      summary: getStock
+      x-role: CUSTOMER or OPS
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stock'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+      parameters:
+      - name: sku
+        in: path
+        required: true
+        schema: *id002
+  /api/inventory/catalog/{sku}:
+    get:
+      operationId: getCatalog
+      summary: getCatalog
+      x-role: CUSTOMER or OPS
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+      parameters:
+      - name: sku
+        in: path
+        required: true
+        schema: *id002
+  /api/inventory/reservations/{id}:
+    get:
+      operationId: getReservation
+      summary: getReservation
+      x-role: OPS
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+  /api/payments/{id}:
+    get:
+      operationId: getPayment
+      summary: getPayment
+      x-role: OPS
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+  /api/payments/{id}/history:
+    get:
+      operationId: getPaymentHistory
+      summary: getPaymentHistory
+      x-role: OPS
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+  /api/deliveries/{id}:
+    get:
+      operationId: getDelivery
+      summary: getDelivery
+      x-role: OPS
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+  /api/deliveries/{id}/history:
+    get:
+      operationId: getDeliveryHistory
+      summary: getDeliveryHistory
+      x-role: OPS
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+  /api/deliveries/{id}/ship:
+    post:
+      operationId: shipDelivery
+      summary: shipDelivery
+      x-role: OPS
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+  /api/deliveries/{id}/deliver:
+    post:
+      operationId: completeDelivery
+      summary: completeDelivery
+      x-role: OPS
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+  /api/notifications/{orderId}:
+    get:
+      operationId: getNotifications
+      summary: getNotifications
+      x-role: OPS
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Insufficient role
+        '404':
+          description: Resource not found
+        '409':
+          description: Conflict
+      security:
+      - basicAuth: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema: *id001
+  /health:
+    get:
+      operationId: health
+      responses:
+        '200':
+          description: Order service health
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                properties:
+                  status: *id002
+        '503':
+          description: Not ready
+      security: []
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+  schemas:
+    OrderRequest:
+      type: object
+      required:
+      - sku
+      - quantity
+      - unitPrice
+      properties:
+        sku:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        unitPrice:
+          type: integer
+          minimum: 1
+          maximum: 100000000
+    State:
+      type: object
+      required:
+      - status
+      - reservation
+      - payment
+      - delivery
+      - cancellationRequested
+      - businessFailure
+      properties:
+        status:
+          type: string
+          enum:
+          - CREATED
+          - RESERVATION_PENDING
+          - RESERVED
+          - PAYMENT_PENDING
+          - PAYMENT_UNCERTAIN
+          - PAID
+          - FULFILLING
+          - SHIPPED
+          - DELIVERED
+          - CANCELLATION_PENDING
+          - CANCELLED
+          - FAILED
+        reservation: *id002
+        payment: *id002
+        delivery: *id002
+        cancellationRequested:
+          type: boolean
+        businessFailure:
+          type: boolean
+    Order:
+      type: object
+      required:
+      - id
+      - owner
+      - sku
+      - quantity
+      - unitPrice
+      - correlationId
+      - state
+      - version
+      properties:
+        id: *id001
+        owner: *id002
+        sku: *id002
+        quantity: &id004
+          type: integer
+          minimum: 0
+        unitPrice: &id003
+          type: integer
+          format: int64
+          minimum: 0
+        correlationId: *id001
+        state:
+          $ref: '#/components/schemas/State'
+        version: *id003
+    Stock:
+      type: object
+      required:
+      - sku
+      - available
+      - reserved
+      - sold
+      properties:
+        sku: *id002
+        available: *id003
+        reserved: *id003
+        sold: *id003
+    Catalog:
+      type: object
+      required:
+      - sku
+      - name
+      properties:
+        sku: *id002
+        name: *id002
+    Reservation:
+      type: object
+      required:
+      - orderId
+      - sku
+      - quantity
+      - status
+      properties:
+        orderId: *id001
+        sku: *id002
+        quantity: *id004
+        status:
+          type: string
+          enum:
+          - HELD
+          - RELEASED
+          - COMMITTED
+          - REJECTED
+    Payment:
+      type: object
+      required:
+      - orderId
+      - requested
+      - captured
+      - refunded
+      - status
+      properties:
+        orderId: *id001
+        requested: *id003
+        captured: *id003
+        refunded: *id003
+        status:
+          type: string
+          enum:
+          - PENDING
+          - UNCERTAIN
+          - CAPTURED
+          - DECLINED
+          - REFUNDED
+    Delivery:
+      type: object
+      required:
+      - orderId
+      - correlationId
+      - sku
+      - quantity
+      - amount
+      - status
+      properties:
+        orderId: *id001
+        correlationId: *id001
+        sku: *id002
+        quantity: *id004
+        amount: *id003
+        status:
+          type: string
+          enum:
+          - READY
+          - CANCELLED
+          - SHIPPED
+          - DELIVERED
+    HistoryEntry:
+      type: object
+    Notification:
+      type: object
+      required:
+      - event_id
+      - order_id
+      - correlation_id
+      - event_type
+      - created_at
+      properties:
+        event_id: *id001
+        order_id: *id001
+        correlation_id: *id001
+        event_type: *id002
+        created_at:
+          type: string
+          format: date-time

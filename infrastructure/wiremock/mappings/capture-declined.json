@@ -1,0 +1,19 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/capture",
+    "queryParameters": {
+      "amount": {
+        "equalTo": "13"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": "DECLINED",
+    "headers": {
+      "Content-Type": "text/plain"
+    }
+  }
+}

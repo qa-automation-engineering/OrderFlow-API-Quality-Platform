@@ -1,0 +1,13 @@
+BLOCK: Full run 1: missing executed TestNG/Failsafe XML
+BLOCK: Full run 2: missing executed TestNG/Failsafe XML
+BLOCK: Full run 3: missing executed TestNG/Failsafe XML
+BLOCK: core: measured JaCoCo coverage absent
+BLOCK: automation-framework: measured JaCoCo coverage absent
+BLOCK: Missing evidence: service-defect-verification.json
+BLOCK: Missing evidence: dependency-review.json
+BLOCK: Missing evidence: clean-clone-verification.json
+BLOCK: Missing evidence: pact-provider-verification.json
+BLOCK: Missing evidence: testcontainers-verification.json
+BLOCK: Missing evidence: resource-measurements.json
+BLOCK: Missing evidence: release-review.json
+Release gate: BLOCKED (12 blockers)

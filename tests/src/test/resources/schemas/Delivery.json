@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": [
+    "orderId",
+    "correlationId",
+    "sku",
+    "quantity",
+    "amount",
+    "status"
+  ],
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sku": {
+      "type": "string"
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "amount": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "READY",
+        "CANCELLED",
+        "SHIPPED",
+        "DELIVERED"
+      ]
+    }
+  }
+}

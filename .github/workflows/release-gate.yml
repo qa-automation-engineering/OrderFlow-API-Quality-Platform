@@ -1,0 +1,30 @@
+name: Release acceptance gate
+on:
+  workflow_dispatch:
+    inputs:
+      evidence_run_id:
+        description: Workflow run ID containing the three full-run evidence artifacts
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: full-run-*
+          path: reports/downloaded
+          run-id: ${{ inputs.evidence_run_id }}
+          github-token: ${{ github.token }}
+      - run: |
+          mkdir -p reports/release
+          for i in 1 2 3; do
+            if [[ -d "reports/downloaded/full-run-$i" ]]; then mkdir -p "reports/release/run-$i"; cp -a "reports/downloaded/full-run-$i/." "reports/release/run-$i/"; fi
+          done
+          python quality-gates/release_gate.py
+      # Publishing is deliberately not automatic. All acceptance evidence and review must exist first.

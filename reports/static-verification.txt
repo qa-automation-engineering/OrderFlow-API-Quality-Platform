@@ -1,0 +1,2 @@
+Configuration syntax: {'json': 25, 'xml': 17, 'yaml': 16, 'shell': 5} Maven modules: 11
+Java syntax: 58 source files, 0 parse errors (NOT a dependency-resolved compilation)

@@ -1,0 +1,11 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><parent><groupId>io.orderflow</groupId><artifactId>orderflow-parent</artifactId><version>0.1.0-SNAPSHOT</version><relativePath>../pom.xml</relativePath></parent><artifactId>tests</artifactId>
+<dependencies>
+  <dependency><groupId>io.orderflow</groupId><artifactId>automation-framework</artifactId><version>${project.version}</version></dependency>
+  <dependency><groupId>org.testng</groupId><artifactId>testng</artifactId><version>${testng.version}</version><scope>test</scope></dependency>
+  <dependency><groupId>io.qameta.allure</groupId><artifactId>allure-testng</artifactId><version>${allure.version}</version><scope>test</scope></dependency>
+<dependency><groupId>org.testcontainers</groupId><artifactId>postgresql</artifactId><version>1.21.4</version><scope>test</scope></dependency></dependencies>
+<properties><orderflow.groups>smoke,functional,integration,contract,e2e,async,data,auth</orderflow.groups></properties>
+<build><plugins><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-failsafe-plugin</artifactId>
+  <configuration><includes><include>**/*IT.java</include></includes><groups>${orderflow.groups}</groups><failIfNoTests>true</failIfNoTests><properties><property><name>listener</name><value>io.orderflow.tests.ScenarioEvidenceListener</value></property></properties><systemPropertyVariables><orderflow.evidence.file>${project.build.directory}/scenario-results.json</orderflow.evidence.file><allure.results.directory>${project.build.directory}/allure-results</allure.results.directory></systemPropertyVariables></configuration>
+  <executions><execution><goals><goal>integration-test</goal><goal>verify</goal></goals></execution></executions>
+</plugin></plugins></build></project>
