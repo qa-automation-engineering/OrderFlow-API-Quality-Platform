@@ -2,7 +2,7 @@ param([ValidateSet('smoke','standard','full','reliability')][string]$Profile='st
 $ErrorActionPreference='Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 $root=(Get-Location).Path
-foreach($tool in @('docker','mvn','git')){if(!(Get-Command $tool -ErrorAction SilentlyContinue)){throw "$tool is required"}}
+foreach($tool in @('docker','java','git','python')){if(!(Get-Command $tool -ErrorAction SilentlyContinue)){throw "$tool is required"}}
 if(!$ReportDirectory){$ReportDirectory=Join-Path $root ("reports\lab-$Profile-"+(Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'))}
 New-Item -ItemType Directory -Force $ReportDirectory | Out-Null
 $out=(Resolve-Path -LiteralPath $ReportDirectory).Path
@@ -16,16 +16,26 @@ foreach($line in Get-Content '.env'){
     if($line -match '^([A-Z_]+)=([0-9a-f]{48})$' -and $Matches[1] -in $allowed){[Environment]::SetEnvironmentVariable($Matches[1],$Matches[2],'Process')}
 }
 $groups=@{smoke='smoke';standard='functional,integration,contract,auth';full='functional,integration,contract,e2e,async,data,resilience,auth';reliability='resilience'}[$Profile]
-foreach($p in @('tests\target\failsafe-reports','tests\target\allure-results','tests\target\scenario-results.json')){if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Recurse -Force}}
+foreach($p in @('tests\target\failsafe-reports','tests\target\allure-results','tests\target\scenario-results.json','contracts\pact\target\failsafe-reports')){if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Recurse -Force}}
 $started=$false;$mavenExit='not_run';$pactExit='not_run';$status=1;$begin=Get-Date
 try {
     docker compose up --build -d --wait --wait-timeout 240 2>&1 | Tee-Object -FilePath (Join-Path $out 'compose-setup.log')
     if($LASTEXITCODE -ne 0){throw 'Lab startup failed'}
     $started=$true
-    mvn -B -ntp -pl tests -am clean verify "-Dorderflow.groups=$groups" "-Dorderflow.project=$root" 2>&1 | Tee-Object -FilePath (Join-Path $out 'maven.log')
+    # Keep the actual smoke result separate from the required full run.
+    if($Profile -ne 'smoke'){
+        $preflight=Join-Path $out 'preflight'; New-Item -ItemType Directory -Force $preflight | Out-Null
+        & .\mvnw.cmd -B -ntp -pl tests -am clean verify '-Dorderflow.groups=smoke' "-Dorderflow.project=$root" 2>&1 | Tee-Object -FilePath (Join-Path $preflight 'maven.log')
+        $preflightExit=$LASTEXITCODE
+        if(Test-Path 'tests\target\failsafe-reports'){Copy-Item 'tests\target\failsafe-reports\*' $preflight -Recurse -Force}
+        if(Test-Path 'tests\target\scenario-results.json'){Copy-Item 'tests\target\scenario-results.json' $preflight}
+        foreach($p in @('tests\target\failsafe-reports','tests\target\allure-results','tests\target\scenario-results.json')){if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Recurse -Force}}
+        if($preflightExit -ne 0){throw 'Real business smoke preflight failed'}
+    }
+    & .\mvnw.cmd -B -ntp -pl tests -am clean verify "-Dorderflow.groups=$groups" "-Dorderflow.project=$root" 2>&1 | Tee-Object -FilePath (Join-Path $out 'maven.log')
     $mavenExit=$LASTEXITCODE;if($mavenExit -ne 0){throw 'Test execution failed'}
     if($Profile -in @('standard','full')){
-        mvn -B -ntp -pl contracts/pact -am verify -Ppact-provider 2>&1 | Tee-Object -FilePath (Join-Path $out 'pact-provider.log')
+        & .\mvnw.cmd -B -ntp -pl contracts/pact -am verify -Ppact-provider 2>&1 | Tee-Object -FilePath (Join-Path $out 'pact-provider.log')
         $pactExit=$LASTEXITCODE;if($pactExit -ne 0){throw 'Pact verification failed'}
     }
     $status=0
@@ -37,6 +47,15 @@ try {
         if(Test-Path 'tests\target\failsafe-reports'){Copy-Item 'tests\target\failsafe-reports\*' $out -Recurse -Force}
         if(Test-Path 'tests\target\scenario-results.json'){Copy-Item 'tests\target\scenario-results.json' $out -Force}
         if(Test-Path 'tests\target\allure-results'){Copy-Item 'tests\target\allure-results' $out -Recurse -Force}
+        if(Test-Path (Join-Path $out 'allure-results')){
+            python scripts/generate-allure.py $out 2>&1 | Out-File (Join-Path $out 'allure-generation.log')
+            if($LASTEXITCODE -ne 0){$status=1}
+        } elseif($mavenExit -eq 0){$status=1}
+        python scripts/collect-observability.py $out 2>&1 | Out-File (Join-Path $out 'observability.log')
+        if($LASTEXITCODE -ne 0){$status=1}
+        if(Test-Path 'contracts/pact/target/failsafe-reports'){
+            Copy-Item 'contracts/pact/target/failsafe-reports' (Join-Path $out 'pact-provider') -Recurse -Force
+        }
         foreach($module in @('core','automation-framework')){
             $p=Join-Path $root "$module\target\site\jacoco\jacoco.xml"
             if(Test-Path $p){Copy-Item $p (Join-Path $out "jacoco-$module.xml")}

@@ -4,3 +4,6 @@
 *.yml text eol=lf
 *.yaml text eol=lf
 *.sql text eol=lf
+mvnw text eol=lf
+mvnw.cmd text eol=crlf
+*.py text eol=lf

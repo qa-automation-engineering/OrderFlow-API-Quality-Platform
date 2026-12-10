@@ -24,7 +24,7 @@ jobs:
       - run: python -m unittest discover -s quality-gates/tests -v
       - run: python quality-gates/contract_change_detector.py
       - run: python quality-gates/verify_static.py
-      - run: mvn -B -ntp clean test
+      - run: ./mvnw -B -ntp -Pstatic-quality -DskipITs=true clean verify
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -32,3 +32,6 @@ jobs:
           path: |
             reports/domain-tests.xml
             **/target/surefire-reports/
+            **/target/site/jacoco/
+            **/target/spotbugsXml.xml
+            **/target/checkstyle-result.xml

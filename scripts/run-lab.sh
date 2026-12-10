@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for tool in docker mvn python3 git; do command -v "$tool" >/dev/null || { echo "$tool is required" >&2; exit 1; }; done
+for tool in docker java python3 git; do command -v "$tool" >/dev/null || { echo "$tool is required" >&2; exit 1; }; done
 profile=${1:-standard}
 case "$profile" in
  smoke) groups=smoke;;
@@ -25,6 +25,7 @@ done < .env
 # Remove only this repository's generated test artifacts before any startup attempt.
 rm -rf tests/target/failsafe-reports tests/target/allure-results
 rm -f tests/target/scenario-results.json
+rm -rf contracts/pact/target/failsafe-reports
 maven_exit=not_run
 pact_exit=not_run
 started=false
@@ -39,6 +40,17 @@ cleanup(){
     if [[ -d tests/target/failsafe-reports ]]; then cp -a tests/target/failsafe-reports/. "$out/"; fi
     if [[ -f tests/target/scenario-results.json ]]; then cp tests/target/scenario-results.json "$out/"; fi
     if [[ -d tests/target/allure-results ]]; then mkdir -p "$out/allure-results";cp -a tests/target/allure-results/. "$out/allure-results/"; fi
+    if [[ -d "$out/allure-results" ]]; then
+      python3 scripts/generate-allure.py "$out" > "$out/allure-generation.log" 2>&1 || status=1
+    elif [[ "$maven_exit" = 0 ]]; then
+      echo "Executed Allure results missing" > "$out/allure-generation.log"
+      status=1
+    fi
+    python3 scripts/collect-observability.py "$out" > "$out/observability.log" 2>&1 || status=1
+    if [[ -d contracts/pact/target/failsafe-reports ]]; then
+      mkdir -p "$out/pact-provider"
+      cp -a contracts/pact/target/failsafe-reports/. "$out/pact-provider/"
+    fi
     for module in core automation-framework; do
       if [[ -f "$module/target/site/jacoco/jacoco.xml" ]]; then cp "$module/target/site/jacoco/jacoco.xml" "$out/jacoco-$module.xml"; fi
     done
@@ -56,7 +68,18 @@ PY
 trap cleanup EXIT
 docker compose up --build -d --wait --wait-timeout 240 > "$out/compose-setup.log" 2>&1
 started=true
-if mvn -B -ntp -pl tests -am clean verify -Dorderflow.groups="$groups" -Dorderflow.project="$PWD" 2>&1 | tee "$out/maven.log"; then maven_exit=0; else maven_exit=$?;exit "$maven_exit";fi
+# Exercise one real order and its compensation before the full suite. This does not
+# replace any required scenario or contribute to the full-profile pass count.
+if [[ "$profile" != smoke ]]; then
+  mkdir -p "$out/preflight"
+  if ./mvnw -B -ntp -pl tests -am clean verify -Dorderflow.groups=smoke -Dorderflow.project="$PWD" 2>&1 | tee "$out/preflight/maven.log"; then preflight_exit=0; else preflight_exit=$?; fi
+  if [[ -d tests/target/failsafe-reports ]]; then cp -a tests/target/failsafe-reports/. "$out/preflight/"; fi
+  if [[ -f tests/target/scenario-results.json ]]; then cp tests/target/scenario-results.json "$out/preflight/"; fi
+  rm -rf tests/target/failsafe-reports tests/target/allure-results
+  rm -f tests/target/scenario-results.json
+  if [[ "$preflight_exit" != 0 ]]; then exit "$preflight_exit"; fi
+fi
+if ./mvnw -B -ntp -pl tests -am clean verify -Dorderflow.groups="$groups" -Dorderflow.project="$PWD" 2>&1 | tee "$out/maven.log"; then maven_exit=0; else maven_exit=$?;exit "$maven_exit";fi
 if [[ "$profile" = standard || "$profile" = full ]]; then
-  if mvn -B -ntp -pl contracts/pact -am verify -Ppact-provider 2>&1 | tee "$out/pact-provider.log"; then pact_exit=0; else pact_exit=$?;exit "$pact_exit";fi
+  if ./mvnw -B -ntp -pl contracts/pact -am verify -Ppact-provider 2>&1 | tee "$out/pact-provider.log"; then pact_exit=0; else pact_exit=$?;exit "$pact_exit";fi
 fi

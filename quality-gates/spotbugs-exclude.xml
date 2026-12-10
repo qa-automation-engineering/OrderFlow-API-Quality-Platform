@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+  <!-- Protobuf generator emits singleton accessors and descriptors. Do not edit generated code. -->
+  <Match>
+    <Class name="~io\.orderflow\.contract\.inventory\.v1\.(Inventory|StockReply|StockRequest)(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP,MS_EXPOSE_REP,SING_SINGLETON_IMPLEMENTS_SERIALIZABLE"/>
+  </Match>
+  <!-- Spring-managed, intentionally shared collaborators. Private final injected fields only.
+       Neither business state nor collection accessors are excluded. -->
+  <Match><Class name="io.orderflow.runtime.MessageStore"/><Method name="&lt;init&gt;"/><Field name="~(db|kafka|metrics)"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+  <Match><Class name="io.orderflow.order.OrderQueries"/><Method name="&lt;init&gt;"/><Field name="~(db)"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+  <Match><Class name="io.orderflow.order.OrderService"/><Method name="&lt;init&gt;"/><Field name="~(db|messages)"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+  <Match><Class name="io.orderflow.inventory.InventoryQueries"/><Method name="&lt;init&gt;"/><Field name="~(db)"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+  <Match><Class name="io.orderflow.inventory.InventoryService"/><Method name="&lt;init&gt;"/><Field name="~(db|messages|redis)"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+  <Match><Class name="io.orderflow.payment.PaymentQueries"/><Method name="&lt;init&gt;"/><Field name="~(db)"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+  <Match><Class name="io.orderflow.payment.PaymentService"/><Method name="&lt;init&gt;"/><Field name="~(db|messages)"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+  <Match><Class name="io.orderflow.delivery.DeliveryQueries"/><Method name="&lt;init&gt;"/><Field name="~(db)"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+  <Match><Class name="io.orderflow.delivery.DeliveryService"/><Method name="&lt;init&gt;"/><Field name="~(db|messages)"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+  <Match><Class name="io.orderflow.notification.NotificationQueries"/><Method name="&lt;init&gt;"/><Field name="~(db)"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+  <Match><Class name="io.orderflow.notification.NotificationService"/><Method name="&lt;init&gt;"/><Field name="~(db|messages)"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+</FindBugsFilter>
