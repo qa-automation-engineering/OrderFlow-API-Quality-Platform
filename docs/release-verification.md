@@ -1,18 +1,25 @@
 # Release verification report — development checkpoint
 
-Date: 2026-12-10. Target release: 1.0.0. Current source version: 0.1.0-SNAPSHOT. Decision: **BLOCKED**.
+Date: 2026-12-10. Target release: 1.0.0. Source version: 0.1.0-SNAPSHOT. Decision: **BLOCKED**.
 
-## Executed evidence
+## Executed on a Windows 10 laptop, JDK 21, Maven 3.9.16
 
-- OpenJDK 21 compiled the domain sources and executed 129 checks successfully in each of three clean compilations. Logs and JUnit XML are in `reports/domain-runs/`. The reachable state model checked 30 states, 44 accepted and 406 rejected transitions.
-- Python contract detector: 14 successful unit tests, baseline gate 0 compatibility findings.
-- Eight controlled domain mutants compiled and were detected by their specified assertions. The first experiment revealed a test harness defect (fixture creation outside the assertion boundary); this was corrected and the complete experiment repeated.
-- Java source syntax was parsed with JDK 21; configuration syntax and Maven module references were checked. This is **not** dependency-resolved compilation.
+- Dependency resolution succeeded. Three dependency-resolved Maven verification builds succeeded, including the latest `clean verify -DskipITs=true` after adding the stricter evidence listener. All eleven child modules and the parent built; five executable Spring Boot JARs were generated.
+- Domain suite: 129 checks in each of three independent clean compilations and executions. Reachable model: 30 states, 44 accepted and 406 rejected transitions. Eight controlled domain mutants were detected by their intended assertions. These are domain experiments, not service-level defect verification.
+- Pact consumer test: passed. Provider verification against the full stack is not executed.
+- Automation framework unit suite: 9 passed. The Python contract detector and release gate suite: 24 passed (14 compatibility, 10 release evidence gate tests).
+- Bash and PowerShell lab script syntax checked.
+- Measured JaCoCo coverage from the latest Maven run: core 132/137 lines (96.4%), 208/235 branches (88.5%); automation-framework 12/100 lines (12.0%), 10/108 branches (9.3%). Framework coverage is below the acceptance thresholds.
+- Source catalog: 183 authored and compiled API/DB/broker test invocations in 161 methods. Full-stack executions: 0/3. No integration test passes are claimed.
 
-## Not executed / blockers
+See `reports/build-checkpoint/` for the build summary and actual JaCoCo XML. Prior domain reports are retained as historical evidence.
 
-The working Linux environment has Java 21 but not Maven/Docker, and cannot resolve Maven Central DNS. The connected Windows computer has Maven and a separate JDK 21; Docker was not found. The source has not been transferred to or compiled on that computer. No complete service stack or TestNG API/integration run was executed. Pact, Testcontainers, gRPC generation, external dependency compatibility, Allure generation, monitoring and CI workflows are unverified.
+## Open acceptance requirements
 
-The inventory is 102 authored API/DB/broker scenarios versus 180 required with category minimums. The current REST interface has 18 operations, below the 30–45 target. No measured JaCoCo coverage, complete service-level mutation suite, resource measurements, independent review or clean-clone launch exists. Separate observable RESERVED state, DLT remediation, full diagnostics and notification delivery retry remain incomplete. Official Maven Wrapper and full static/dependency analysis are pending. The GitHub connector available for this account can verify identity and modify existing repositories, but does not expose a create-repository action. No existing repository was modified; no new public repository or stable release was created.
+Docker is absent and WSL/Virtual Machine Platform are disabled on the laptop. The connected session does not have administrator privileges. No OS security or boot settings were changed. The Docker-based service stack, provider contract verification, Testcontainers, Allure integration report, monitoring and resource measurements remain unverified.
 
-Release gate output is `reports/release-gate.txt`. The artifact is development source and factual local evidence, not a release candidate or an assertion of senior-level acceptance.
+All eight scenario category minimums are now met in authored source, but must be demonstrated by actual full-stack execution. The current REST interface has 18 operations, below the 30–45 target. The framework coverage gate is not met. Full service-level mutation tests, dependency review, clean-clone execution, diagnostic completeness, durable reconciliation/DLT remediation, retry coverage, independent review and official Maven Wrapper remain outstanding.
+
+The repository is for synthetic local testing only. A dedicated private GitHub repository was created for staging, rather than publishing an unaccepted release. No other repository was modified. Do not treat this development checkpoint as a stable release or evidence of years of employment.
+
+`reports/release-gate.txt` records the blocked release decision. A release must have complete, same-commit evidence and independent clean runs.

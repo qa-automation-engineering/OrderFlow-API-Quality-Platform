@@ -2,7 +2,7 @@
 
 A Java 21 engineering repository for testing the correctness of a synthetic distributed order-processing system. The central engineering concern is not HTTP status coverage, but preservation of business invariants across asynchronous service boundaries, retries, uncertain payment outcomes and compensation.
 
-**Development status: 0.1.0-SNAPSHOT — release blocked.** The dependency-free Java domain suite has actually been compiled and executed. The complete Spring Boot/Docker system has not been built or started in the available environment. Do not interpret the source inventory or workflow definitions as completed service test runs. See [verification](docs/release-verification.md) and [release gate](reports/release-gate.txt).
+**Development status: 0.1.0-SNAPSHOT — release blocked.** The dependency-free Java domain suite has actually been compiled and executed. All eleven Maven modules and five executable Spring Boot JARs have now built successfully with Java 21; the distributed Docker environment has not yet been started. Do not interpret the source inventory or workflow definitions as completed service test runs. See [verification](docs/release-verification.md) and [release gate](reports/release-gate.txt).
 
 ## Verified results
 
@@ -10,9 +10,12 @@ A Java 21 engineering repository for testing the correctness of a synthetic dist
 |---|---|
 | Java 21 domain suite | 129/129, three separate clean compilations and executions |
 | Reachable saga states | 30, with 44 accepted and 406 rejected transitions inspected |
-| Contract detector unit suite | 14/14 |
+| Contract detector and release gate tests | 24/24 |
+| Maven verification (integration tests excluded) | 11 modules, five executable JARs, BUILD SUCCESS |
+| Core line / branch coverage | 96.4% / 88.5% |
+| Framework line / branch coverage | 12.0% / 9.3%; below target |
 | Controlled domain mutants | 8/8 detected; full service defect verification pending |
-| API/DB/broker scenario source inventory | 102 authored; not executed |
+| API/DB/broker scenario source inventory | 183 authored and compiled; not executed on the full stack |
 | Full Docker regressions | 0/3 |
 | Release acceptance | BLOCKED |
 
