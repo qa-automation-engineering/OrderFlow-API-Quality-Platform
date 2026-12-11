@@ -1,33 +1,49 @@
 # OrderFlow — платформа автоматизированного тестирования Backend API
 
-**Статус: кандидат на релиз 0.1.0-SNAPSHOT. Стабильный релиз ещё не принят.**
+**Java 21 · Распределённые системы · Контрактное тестирование и отказоустойчивость**
 
-OrderFlow моделирует распределённую обработку заказов маркетплейса. Пять микросервисов Spring Boot, Java-фреймворк автоматизации, REST и gRPC, Kafka, PostgreSQL, Redis, контрактные проверки и контролируемые отказы. Используются только синтетические данные и локальные имитаторы оплаты и уведомлений.
+[English](README.md) · [Отчёт о тестировании](https://qa-automation-engineering.github.io/OrderFlow-API-Quality-Platform/) · [Релиз](https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform/releases/latest) · [Архитектура](docs/system-architecture.md) · [API](contracts/openapi.yaml) · [Результаты](EVIDENCE_INDEX.md)
 
-## Подтверждённая версия e5a333c
+OrderFlow — полноценный синтетический backend маркетплейса и собственный Java-фреймворк тестирования. Пять микросервисов реализуют жизненный цикл заказа: резервирование товара, оплату, доставку, отмену, компенсации и восстановление после сбоев.
+
+## Подтверждённые результаты
 
 | Проверка | Результат |
 |---|---:|
-| Полные чистые регрессионные прогоны | 3/3 |
-| Исполнения сценариев | 597/597 |
-| Контрольные сервисные дефекты | 8/8 обнаружено |
-| Pact Provider и отчёты Allure | 3/3 |
-| Покрытие ядра (строки / ветви) | 96,4% / 88,5% |
-| Покрытие фреймворка | 90,4% / 96,8% |
+| Тестовые сценарии | 210 |
+| Исполнения в трёх чистых окружениях | 630/630 |
+| Ошибки и пропуски | 0 |
+| Контрольные сервисные дефекты | 8/8 |
+| HTTP-операции | 34 |
+| Pact Provider | 3/3 |
+| Покрытие ядра (строки / ветви) | 96,4% / 88,0% |
+| Покрытие фреймворка | 91,0% / 96,9% |
+| Техническая приёмка | PASS |
 
-[Результаты GitHub Actions](https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform/actions/runs/48572528862). Сведения о проверке зависимостей относятся к точной версии и не являются гарантией отсутствия уязвимостей.
+[GitHub Actions](https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform/actions/runs/48614143278) · [Результаты JSON](docs/evidence/results.json) · [Каталог проверок](docs/evidence/scenarios.csv).
 
-## Текущая версия исходников
+## Архитектура и технологии
 
-34 HTTP-операции, 210 сценариев, шесть Kafka-топиков. CREATED и RESERVED сохраняются отдельными транзакциями. Добавлены журнал восстановления DLT, автоматический ограниченный повтор, карантин, операторский повтор допустимой записи и синтетический получатель уведомлений. Для этой изменённой версии необходима собственная полная приёмка.
+Java 21, Spring Boot, REST Assured, TestNG, Kafka, PostgreSQL, Redis, gRPC, OpenAPI, Pact, Testcontainers, Docker Compose, WireMock, Allure, JaCoCo, Prometheus, Grafana и Jaeger. Python используется для проверки контрактов, отчётности и контроля качества.
 
-[Основное описание](README.md) · [Архитектура и документация](docs/) · [История испытаний](docs/release-verification.md).
+Проверяются денежные и товарные инварианты, идемпотентность, согласованность межсервисных событий, гонки отмены и отгрузки, компенсации, ограниченные повторные попытки, DLT и карантин. [Подробная архитектура](docs/system-architecture.md).
 
 ## Запуск
 
-JDK 21, Docker Compose v2, доступ к репозиториям зависимостей. Maven Wrapper закреплён в проекте.
+JDK 21, Docker Compose v2, Python 3, доступ к репозиториям зависимостей. Maven Wrapper включён.
 
-- Linux: `./scripts/run-lab.sh full`
-- Windows: `powershell -File scripts/run-lab.ps1 -Profile full`
+~~~bash
+git clone https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform.git
+cd OrderFlow-API-Quality-Platform
+./scripts/run-lab.sh full
+~~~
 
-Не открывайте внутренние интерфейсы синтетического стенда в Интернет. Проект не является коммерческой промышленной системой или доказательством трудового стажа.
+Windows: `.\scripts\run-lab.ps1 -Profile full`.
+
+Стенд создаёт изолированное окружение, выполняет тесты, сохраняет результаты и удаляет собственные временные контейнеры и тома. [Инструкция](docs/quick-start.md).
+
+## Документация
+
+[Архитектура](docs/system-architecture.md) · [Стратегия тестирования](docs/test-strategy.md) · [API](docs/api-specification.md) · [Модель данных](docs/database-model.md) · [События](docs/event-catalog.md) · [Восстановление](docs/recovery-runbook.md) · [Результаты](EVIDENCE_INDEX.md).
+
+Лицензия MIT. Проект использует синтетические данные и локальные имитаторы внешних зависимостей.

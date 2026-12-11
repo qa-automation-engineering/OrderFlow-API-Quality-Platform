@@ -1,11 +1,13 @@
 # Changelog
 
-## Unreleased — 0.1.0-SNAPSHOT
+## v0.1.0 — verified public release
 
-- Implemented and locally verified the Java 21 domain models and saga transitions.
-- Added source implementations for the five distributed service adapters and transport infrastructure.
-- Added TestNG integration scenarios, contracts, a compatibility detector, and a controlled domain mutation runner.
-- Added local lab configuration, evidence collection, and fail-closed release gate.
-- Expanded the API/DB/broker source inventory to 199 compiled scenarios across all eight required categories.
-- Verified Maven build and Pact consumer test; added same-commit evidence validation and measured JaCoCo coverage.
-- **Not a stable release:** distributed regressions, framework coverage and independent acceptance evidence remain pending.
+- Five-service Java 21 distributed order-processing laboratory.
+- 34 HTTP operations, gRPC, six Kafka topics, service-owned PostgreSQL and Redis.
+- Explicit order lifecycle, transactional inbox/outbox, payment reconciliation and bounded dead-letter recovery.
+- Java automation framework and 210 distributed scenarios across eight categories.
+- Three clean full-stack runs: 630/630 successful invocations, 8/8 controlled service defects detected.
+- Verified Pact, Testcontainers, coverage, observability and automated technical acceptance.
+- Bilingual documentation, verification dashboard and reproducible Maven Wrapper / Docker Compose setup.
+
+[Verification evidence](EVIDENCE_INDEX.md).

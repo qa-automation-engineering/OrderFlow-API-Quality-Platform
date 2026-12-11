@@ -1,0 +1,197 @@
+{
+  "project": "OrderFlow",
+  "release": "v0.1.0",
+  "tested_commit": "34e256f0830dfabd531586fa3ba5e1fe5c1ced03",
+  "workflow_run_id": 48614143278,
+  "workflow_url": "https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform/actions/runs/48614143278",
+  "verified_date": "2026-12-10",
+  "scope": "Synthetic distributed backend laboratory; three clean hosted full-profile runs. Publication changes documentation and evidence only.",
+  "services": 5,
+  "http_operations": 34,
+  "kafka_topics": 6,
+  "maven_modules": 11,
+  "scenarios": 210,
+  "scenario_methods": 188,
+  "total_executions": 630,
+  "passed": 630,
+  "failed": 0,
+  "skipped": 0,
+  "category_counts": {
+    "async": 21,
+    "auth": 12,
+    "contract": 25,
+    "data": 21,
+    "e2e": 20,
+    "functional": 58,
+    "integration": 34,
+    "resilience": 19
+  },
+  "runs": [
+    {
+      "run": 1,
+      "passed": 210,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 1327,
+      "memory_snapshot_mib": 2506.96,
+      "coverage": {
+        "core": {
+          "branch": {
+            "covered": 213,
+            "missed": 29,
+            "percent": 88.0
+          },
+          "line": {
+            "covered": 134,
+            "missed": 5,
+            "percent": 96.4
+          }
+        },
+        "automation-framework": {
+          "branch": {
+            "covered": 154,
+            "missed": 5,
+            "percent": 96.9
+          },
+          "line": {
+            "covered": 182,
+            "missed": 18,
+            "percent": 91.0
+          }
+        }
+      },
+      "archive_sha256": "27cbc34b5eeb808abc143be33a87afc8f15ecde79edc81e9d81793ee1673b2f1",
+      "pact_provider": "PASS",
+      "allure": "PASS",
+      "testcontainers": 29
+    },
+    {
+      "run": 2,
+      "passed": 210,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 1271,
+      "memory_snapshot_mib": 2541.97,
+      "coverage": {
+        "core": {
+          "branch": {
+            "covered": 213,
+            "missed": 29,
+            "percent": 88.0
+          },
+          "line": {
+            "covered": 134,
+            "missed": 5,
+            "percent": 96.4
+          }
+        },
+        "automation-framework": {
+          "branch": {
+            "covered": 154,
+            "missed": 5,
+            "percent": 96.9
+          },
+          "line": {
+            "covered": 182,
+            "missed": 18,
+            "percent": 91.0
+          }
+        }
+      },
+      "archive_sha256": "35bee2e12bba7559292d53e252ae77c40079c11d4d7b1c2b9ef8c1c220fe1ebb",
+      "pact_provider": "PASS",
+      "allure": "PASS",
+      "testcontainers": 29
+    },
+    {
+      "run": 3,
+      "passed": 210,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 1112,
+      "memory_snapshot_mib": 2482.54,
+      "coverage": {
+        "core": {
+          "branch": {
+            "covered": 213,
+            "missed": 29,
+            "percent": 88.0
+          },
+          "line": {
+            "covered": 134,
+            "missed": 5,
+            "percent": 96.4
+          }
+        },
+        "automation-framework": {
+          "branch": {
+            "covered": 154,
+            "missed": 5,
+            "percent": 96.9
+          },
+          "line": {
+            "covered": 182,
+            "missed": 18,
+            "percent": 91.0
+          }
+        }
+      },
+      "archive_sha256": "d1ac0497d9d597352d783dc24dfb9a9870280cfd3ef064ff200a8ec48c29a273",
+      "pact_provider": "PASS",
+      "allure": "PASS",
+      "testcontainers": 29
+    }
+  ],
+  "service_defects": [
+    {
+      "case": "quote-total",
+      "test": "OperationalQueriesIT#F27_quoteIsNonMutatingAndUsesInventory"
+    },
+    {
+      "case": "catalog-order",
+      "test": "OperationalQueriesIT#F30_catalogPagesHaveStableOrdering"
+    },
+    {
+      "case": "stock-summary",
+      "test": "OperationalQueriesIT#D16_inventorySummaryReconcilesAuthoritativeRows"
+    },
+    {
+      "case": "refundable-balance",
+      "test": "OperationalQueriesIT#D18_refundableBalanceMatchesLedger"
+    },
+    {
+      "case": "delivery-history",
+      "test": "FinancialDataIT#D09_completedDeliveryHistoryMatchesTerminalState"
+    },
+    {
+      "case": "order-version",
+      "test": "WorkflowIT#D04_orderHistoryVersionMonotonic"
+    },
+    {
+      "case": "notification-type",
+      "test": "OperationalQueriesIT#F35_notificationSearchFiltersEventType"
+    },
+    {
+      "case": "stock-conservation",
+      "test": "FinancialDataIT#D06_reservationAndCancellationConserveStock"
+    }
+  ],
+  "technical_acceptance": "PASS",
+  "pact_provider_passes": 3,
+  "testcontainers_passes": 87,
+  "dependency_review": {
+    "components": 188,
+    "checked_at": "2026-12-10T19:21:30.439996+00:00",
+    "matching_advisories": 0,
+    "scope": "Maven SBOM and OSV point-in-time review; license metadata present."
+  },
+  "checks": {
+    "clean-clone-verification": "PASS",
+    "dependency-review": "PASS",
+    "pact-provider-verification": "PASS",
+    "resource-measurements": "PASS",
+    "service-defect-verification": "PASS",
+    "testcontainers-verification": "PASS"
+  },
+  "technical_archive_sha256": "529bca49f341e1015df098150a68088536f8362dcd656f5efd46d7a5793c4ac6"
+}

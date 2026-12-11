@@ -8,4 +8,4 @@ Kafka commands, public events and internal lifecycle triggers use separate prima
 
 The payment simulator uses deterministic synthetic amounts: 13 minor units is declined, 17 causes a delayed capture response and a successful reconciliation, other valid amounts are approved. This is intentionally a mock of an external dependency, not a real payment processor.
 
-The source uses Spring Boot 4.1.3, a published stable version (https://spring.io/blog/2026/11/20/spring-boot-4-1-3-available-now/). External dependency resolution and startup passed in the verified baseline. See the exact-revision verification report for the current candidate.
+The source uses Spring Boot 4.1.3, a published stable version (https://spring.io/blog/2026/11/20/spring-boot-4-1-3-available-now/). External dependency resolution and full distributed execution were verified in three clean hosted runs. See the verification report.

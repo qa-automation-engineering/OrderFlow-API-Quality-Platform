@@ -1,7 +1,7 @@
-# Reliability tests
+# Reliability testing
 
-The fault controller restricts operations to the repository's own isolated Compose services. Every controlled stop is paired with restart in a finally block. The test runner tears down its own project and captures evidence.
+Nineteen resilience scenarios per full run verify service outages, Redis fallback, Kafka outbox recovery, persisted state after restarts, cancellation compensation, reconciliation after exhausted broker retries, notification-provider recovery, quarantine, explicit operator retry and cancellation before the queued START.
 
-The verified baseline passed all 15 resilience invocations in each of three full runs. Temporary payment-service and Kafka outages, Redis fallback, restarts, cancellation compensation and delivery consistency were verified.
+The fault controller is restricted to the repository's isolated local Compose environment. Controlled stops are paired with restart in a finally block. The test runner collects diagnostics and tears down its own project. All nineteen resilience cases passed in each of three clean full runs.
 
-The new candidate adds R16–R19: provider reconciliation after exhausted broker retries, synthetic notification retry, quarantine and explicit operator recovery, and cancellation of a committed CREATED order before its queued START. The source now contains 19 resilience invocations. See [recovery runbook](recovery-runbook.md) for precise behavior and evidence requirements. These additions require full execution on the new revision.
+[Recovery runbook](recovery-runbook.md) · [Verification](release-verification.md).

@@ -1,25 +1,25 @@
 requirement,description,evidence_or_source,status
-R01,Five service source implementations,five executable services; verified e5a333c; candidate build/run pending,BASELINE_VERIFIED
-R02,Saga and compensation invariants,133 domain checks; baseline domain and service verification,CANDIDATE_DOMAIN_VERIFIED
-R03,REST 30–45 operations,contracts/openapi.yaml; 34 HTTP operations,IMPLEMENTED_INVENTORY
-R04,gRPC internal query,baseline three full profiles; Netty and gRPC verification,BASELINE_VERIFIED
-R05,Kafka/outbox/inbox,baseline real Kafka; candidate internal topic and recovery ledger,CANDIDATE_PENDING
-R06,Service-owned data,baseline 25 PostgreSQL scenarios per run; candidate recovery migrations,CANDIDATE_PENDING
-R07,Redis and cache fallback,I03/R02; three baseline runs,BASELINE_VERIFIED
-R08,Synthetic payment reconciliation,baseline reconciliation; candidate R16/R18,CANDIDATE_PENDING
-R09,API client and test data,baseline 65 framework tests; candidate additions,BASELINE_VERIFIED
-R10,Contract comparison,public contract comparison zero issues; candidate gate tests,LOCAL_VERIFIED
-R11,Pact and Testcontainers,Pact provider 3/3; baseline Testcontainers 25 per run,BASELINE_VERIFIED
-R12,180 distinct API/DB/broker scenarios,baseline 199 x 3 passed; candidate 210 authored,CANDIDATE_PENDING
-R13,Eight full-service control defects,baseline eight service defects detected; rerun candidate,BASELINE_VERIFIED
-R14,Three complete clean runs,baseline three clean full runs; new revision pending,BASELINE_VERIFIED
-R15,Measured 80/70 coverage,baseline core 96.4/88.5; framework 90.4/96.8; candidate measurement required,BASELINE_VERIFIED
-R16,Monitoring and traces,baseline three live monitoring and Allure artifacts,BASELINE_VERIFIED
-R17,Five workflows,five workflows; baseline CI succeeded; candidate acceptance pending,BASELINE_VERIFIED
-R18,Clean clone and full Docker startup,baseline three clean hosted checkouts and Docker startups,BASELINE_VERIFIED
-R19,Dependency/secret/license review,baseline 188 Maven coordinates; source review passed,BASELINE_VERIFIED
-R20,Release and public GitHub Pages,public publication blocked until current candidate accepted,BLOCKED
-R21,State lifecycle including RESERVED,CREATED and RESERVED committed separately; D21/K21/R19,CANDIDATE_PENDING
-R22,Official Maven Wrapper,official Maven Wrapper and pinned checksum; verified baseline CI,VERIFIED
-R23,Full DLT recovery and notification retry,"durable DLT, quarantine, OPS retry and synthetic notification sink; R16-R18/A12/I27-I30",CANDIDATE_PENDING
-R24,Resource measurement and independent review,baseline resource snapshots; independent review still required,PARTIAL
+R01,Five service source implementations,Five executable services; three full runs,VERIFIED
+R02,Saga and compensation invariants,133 domain checks; saga and compensation suite,VERIFIED
+R03,REST 30–45 operations,34 OpenAPI HTTP operations,VERIFIED
+R04,gRPC internal query,gRPC transport and I01/I02,VERIFIED
+R05,Kafka/outbox/inbox,Real Kafka; lifecycle and recovery scenarios,VERIFIED
+R06,Service-owned data,29 PostgreSQL Testcontainers cases per run,VERIFIED
+R07,Redis and cache fallback,I03/R02; three full runs,VERIFIED
+R08,Synthetic payment reconciliation,E03/E04/E08/R16/R18,VERIFIED
+R09,API client and test data,67 framework tests and full regression,VERIFIED
+R10,Contract comparison,Contract compatibility and Python gate tests,VERIFIED
+R11,Pact and Testcontainers,Pact 3/3; Testcontainers 87/87,VERIFIED
+R12,180 distinct API/DB/broker scenarios,210 cases; 630/630 executions,VERIFIED
+R13,Eight full-service control defects,8/8 designated service defects detected,VERIFIED
+R14,Three complete clean runs,Three clean hosted full runs,VERIFIED
+R15,Measured 80/70 coverage,Core 96.4/88.0; framework 91.0/96.9,VERIFIED
+R16,Monitoring and traces,Three monitoring and Allure artifacts,VERIFIED
+R17,Five workflows,Five workflows; automated technical acceptance PASS,VERIFIED
+R18,Clean clone and full Docker startup,Three clean hosted checkouts and Docker startups,VERIFIED
+R19,Dependency/secret/license review,188 Maven coordinates; source review PASS,VERIFIED
+R20,Release and public GitHub Pages,"Release, dashboard and evidence index",PUBLICATION_EVIDENCE
+R21,State lifecycle including RESERVED,D21/K21/R19,VERIFIED
+R22,Official Maven Wrapper,Pinned Maven Wrapper; hosted CI,VERIFIED
+R23,Full DLT recovery and notification retry,R16-R18/A12/I27-I30,VERIFIED
+R24,Resource measurement and independent review,End-of-run Docker resource snapshots; independent review not claimed,RESOURCE_SNAPSHOTS_VERIFIED

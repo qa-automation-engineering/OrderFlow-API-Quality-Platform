@@ -1,7 +1,30 @@
 # Quick start
 
-Run `scripts/verify-domain.sh` with JDK 21 first. It compiles the shared domain code from source and writes a real XML result. Run the Python compatibility tests and mutation verification next. These checks do not require Docker or Maven.
+## Requirements
 
-The full lab requires Java 21, Maven, Docker Compose, registry and Maven Central access. Inspect the runner before execution; it deletes **its own disposable lab volumes** and never targets production data. Linux: `scripts/run-lab.sh smoke`, then standard and full. Windows: `scripts/run-lab.ps1 -Profile standard`. Do not use a different project with the same Compose project name.
+JDK 21, Docker Engine or Docker Desktop with Compose v2, Python 3, Git, and access to Maven Central and the container registries. Maven Wrapper is included. Ensure the fixed loopback ports 8080, 15432, 19092, 13000 and 16686 are available.
 
-The supplied configuration is not yet validated end-to-end. Use `reports/` and the release gate to distinguish executed evidence from intended behavior. The official Maven Wrapper has not yet been generated; use installed Maven until it is added and verified. Do not advertise one-command deployment as proven before a clean-clone test passes.
+## Linux / macOS
+
+From the repository root:
+
+~~~bash
+./scripts/run-lab.sh smoke
+./scripts/run-lab.sh standard
+./scripts/run-lab.sh full
+~~~
+
+## Windows
+
+~~~powershell
+./scripts/run-lab.ps1 -Profile smoke
+./scripts/run-lab.ps1 -Profile full
+~~~
+
+Run profiles sequentially. The runner generates local credentials, creates a unique Compose project, starts the services, runs the selected tests, captures diagnostics, and tears down its own disposable volumes. Reports are written under `reports/lab-*` or the explicit output directory. The full profile includes Pact provider verification.
+
+## Inspect the application
+
+For a separate disposable manual session, use the repository's initialization script and Docker Compose. The API gateway listens on `http://127.0.0.1:8080`, Grafana on `http://127.0.0.1:13000`, Jaeger on `http://127.0.0.1:16686`. Credentials are generated locally in the ignored `.env` file. Do not expose these interfaces externally or reuse an existing data volume.
+
+For fast domain checks without Docker, use `./scripts/verify-domain.sh` or `./mvnw -B -ntp -DskipITs=true clean verify`. See [API specification](api-specification.md), [troubleshooting](troubleshooting.md) and [evidence](../EVIDENCE_INDEX.md).

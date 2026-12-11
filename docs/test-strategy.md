@@ -1,7 +1,18 @@
 # Test strategy
 
-The priority is business-risk coverage: duplicate monetary effects, negative stock, ownership boundaries, incompatible contracts, partial failure, explicit lifecycle transitions, bounded recovery and concurrent cancellation/shipment.
+The primary risks are duplicate monetary effects, negative stock, ownership boundaries, incompatible contracts, partial failures, explicit lifecycle transitions, bounded recovery and cancellation/shipment races.
 
-Current authored invocation inventory: functional 58/45, integration 34/30, contract 25/25, E2E 20/20, asynchronous 21/20, data 21/15, resilience 19/15, authorization 12/10. Total 210, exceeding the original 180 minimum. Source inventory is not execution evidence.
+| Category | Executed cases per full run |
+|---|---:|
+| async | 21 |
+| auth | 12 |
+| contract | 25 |
+| data | 21 |
+| e2e | 20 |
+| functional | 58 |
+| integration | 34 |
+| resilience | 19 |
 
-The exact baseline e5a333c completed 199/199 invocations in each of three clean full runs, with 8/8 service-level controlled defects detected. Its scope predates the new explicit lifecycle and DLT work. The candidate must complete all 210 cases in three fresh independent environments, 8/8 service defect experiments, the coverage and contract gates, actual monitoring and Allure, dependency review and final engineering review. No old result can be counted against the new commit.
+Three independent full-profile runs passed all 210 invocations with no skips. Unit/domain checks are counted separately. Controlled service variants verify that designated business assertions detect eight independent defects. No automatic test retries are used to hide failures.
+
+[Scenario catalog](test-scenario-catalog.csv) · [Executed results](evidence/scenarios.csv) · [Verification](release-verification.md).
