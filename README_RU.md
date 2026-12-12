@@ -2,13 +2,11 @@
 
 **Java 21 · Распределённые системы · Контрактное тестирование и отказоустойчивость**
 
-[English](README.md) · [Отчёт о тестировании](https://qa-automation-engineering.github.io/OrderFlow-API-Quality-Platform/) · [Релизы](https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform/releases) · [Архитектура](docs/system-architecture.md) · [API](contracts/openapi.yaml) · [Результаты](EVIDENCE_INDEX.md)
+[English](README.md) · [Отчёт о тестировании](https://qa-automation-engineering.github.io/OrderFlow-API-Quality-Platform/) · [Архитектура](docs/system-architecture.md) · [API](contracts/openapi.yaml) · [Результаты](EVIDENCE_INDEX.md)
 
 OrderFlow — полноценный синтетический backend маркетплейса и собственный Java-фреймворк тестирования. Пять микросервисов реализуют жизненный цикл заказа: резервирование товара, оплату, доставку, отмену, компенсации и восстановление после сбоев.
 
-**Выбор языков:** Java 21 — язык пяти серверных сервисов, модели предметной области и фреймворка автотестов. Строгая типизация и единая экосистема Spring Boot/JVM позволяют согласованно сопровождать контракты, инварианты и интеграционные проверки. Python используется для вспомогательной автоматизации, проверок результатов и обработки отчётности, а не для основных backend-автотестов.
-
-Статус релиза: на 11 декабря 2026 года v0.1.0 находится в черновике; проверенный исходный код и отчёт уже доступны.
+Сборка и запуск опубликованных исходников описаны в [инструкции](docs/quick-start.md). В [отчёте о проверке](docs/release-verification.md) указаны проверенная версия и среда.
 
 ## Подтверждённые результаты
 

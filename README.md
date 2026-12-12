@@ -2,15 +2,13 @@
 
 **Java 21 · Distributed backend testing · Event-driven reliability**
 
-[Русский](README_RU.md) · [Verification dashboard](https://qa-automation-engineering.github.io/OrderFlow-API-Quality-Platform/) · [Releases](https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform/releases) · [Architecture](docs/system-architecture.md) · [API](contracts/openapi.yaml) · [Evidence](EVIDENCE_INDEX.md)
+[Русский](README_RU.md) · [Verification dashboard](https://qa-automation-engineering.github.io/OrderFlow-API-Quality-Platform/) · [Architecture](docs/system-architecture.md) · [API](contracts/openapi.yaml) · [Evidence](EVIDENCE_INDEX.md)
 
 [![Build](https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform/actions/workflows/pr-validation.yml/badge.svg)](https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform/actions/workflows/pr-validation.yml) [![Full regression](https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform/actions/workflows/full-regression.yml/badge.svg)](https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform/actions/runs/48614143278)
 
 OrderFlow is a complete synthetic marketplace backend and a Java automation framework. It verifies order creation, inventory reservations, payments, delivery, compensation and recovery across five independent Spring Boot services.
 
-**Language choices:** Java 21 is the language of the five-service backend, domain model and automated test framework. Its static types and shared Spring Boot/JVM ecosystem keep application contracts, domain invariants and integration tests consistent. Python is used for orchestration, acceptance gates and evidence processing, not as the primary language of backend tests.
-
-Release status: v0.1.0 is a draft as of 11 December 2026; the tested source and verification report are already available.
+Build and run the published source using the [quick start](docs/quick-start.md). The [verification record](docs/release-verification.md) identifies the tested source and environment.
 
 ## Verified results
 
