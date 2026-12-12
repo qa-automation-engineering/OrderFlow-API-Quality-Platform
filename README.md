@@ -8,7 +8,7 @@
 
 OrderFlow is a complete synthetic marketplace backend and a Java automation framework. It verifies order creation, inventory reservations, payments, delivery, compensation and recovery across five independent Spring Boot services.
 
-Build and run the published source using the [quick start](docs/quick-start.md). The [verification record](docs/release-verification.md) identifies the tested source and environment.
+[Release v0.1.0](https://github.com/qa-automation-engineering/OrderFlow-API-Quality-Platform/releases/tag/v0.1.0) includes source archives and the offline verification report. Build and run the published source using the [quick start](docs/quick-start.md). The [verification record](docs/release-verification.md) identifies the tested source and environment.
 
 ## Verified results
 
